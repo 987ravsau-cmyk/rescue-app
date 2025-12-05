@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>API Documentation · FoodRescue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <style>
+    .docs-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    .docs-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    
+    .docs-section {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .docs-section h2 {
+      color: #2d3748;
+      margin-top: 0;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 0.5rem;
+    }
+    
+    .endpoint {
+      background: #f7fafc;
+      border-left: 4px solid #4299e1;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border-radius: 0 8px 8px 0;
+    }
+    
+    .endpoint-method {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-weight: bold;
+      margin-right: 0.5rem;
+    }
+    
+    .method-get { background: #4299e1; color: white; }
+    .method-post { background: #48bb78; color: white; }
+    .method-put { background: #ed8936; color: white; }
+    .method-delete { background: #e53e3e; color: white; }
+    
+    .endpoint-path {
+      font-family: 'Courier New', monospace;
+      font-weight: bold;
+    }
+    
+    .auth-required {
+      display: inline-block;
+      background: #ecc94b;
+      color: #744210;
+      padding: 0.25rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      margin-left: 0.5rem;
+    }
+    
+    .code-block {
+      background: #2d3748;
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+    
+    .note {
+      background: #ebf8ff;
+      border-left: 4px solid #4299e1;
+      padding: 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="/index.html">
+      <span class="logo">🥗</span>
+      <span class="brand-name">FoodRescue</span>
+    </a>
+    <nav class="links" id="navLinks">
+      <a href="/how-it-works.html">How it Works</a>
+      <a href="/restaurants.html">For Restaurants</a>
+      <a href="/organizations.html">For Organizations</a>
+      <a href="/impact.html">Impact</a>
+      <a class="hide authed" id="linkAddFood" href="/add-food.html">Post Food</a>
+      <a id="linkBrowseFood" href="/browse-food.html">Browse Food</a>
+    </nav>
+    <div class="actions" id="authArea">
+      <a class="btn ghost" id="btnSignIn" href="/signin.html">Sign In</a>
+      <a class="btn grad" id="btnGetStarted" href="/signup.html">Get Started</a>
+      <button class="btn solid hide authed" id="btnLogout">Logout</button>
+    </div>
+    <button class="menu" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<section class="docs-container">
+  <div class="docs-header">
+    <h1>FoodRescue API Documentation</h1>
+    <p>Interactive API documentation for the FoodRescue platform</p>
+    <a href="/api-docs" class="btn grad" style="margin-top: 1rem;">View Interactive Swagger Docs</a>
+  </div>
+  
+  <div class="docs-section">
+    <h2>Authentication</h2>
+    <p>Most API endpoints require authentication using JWT tokens. You can obtain tokens through either OTP authentication or email/password login.</p>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-post">POST</span>
+        <span class="endpoint-path">/api/auth/request-otp</span>
+        <span class="auth-required">Public</span>
+      </div>
+      <p>Request a one-time password (OTP) to be sent to your email.</p>
+      <div class="code-block">
+{
+  "email": "user@example.com"
+}
+      </div>
+    </div>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-post">POST</span>
+        <span class="endpoint-path">/api/auth/verify-otp</span>
+        <span class="auth-required">Public</span>
+      </div>
+      <p>Verify the OTP and receive authentication tokens.</p>
+      <div class="code-block">
+{
+  "email": "user@example.com",
+  "otp": "123456"
+}
+      </div>
+    </div>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-post">POST</span>
+        <span class="endpoint-path">/api/auth/login</span>
+        <span class="auth-required">Public</span>
+      </div>
+      <p>Login with email and password.</p>
+      <div class="code-block">
+{
+  "email": "user@example.com",
+  "password": "yourpassword"
+}
+      </div>
+    </div>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-post">POST</span>
+        <span class="endpoint-path">/api/auth/signup</span>
+        <span class="auth-required">Public</span>
+      </div>
+      <p>Create a new account with email, password, name and role.</p>
+      <div class="code-block">
+{
+  "email": "user@example.com",
+  "password": "yourpassword",
+  "name": "Your Name",
+  "role": "restaurant|organization"
+}
+      </div>
+    </div>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-post">POST</span>
+        <span class="endpoint-path">/api/auth/refresh-token</span>
+        <span class="auth-required">Public</span>
+      </div>
+      <p>Refresh your authentication tokens using a refresh token.</p>
+      <div class="code-block">
+{
+  "refreshToken": "your-refresh-token"
+}
+      </div>
+    </div>
+  </div>
+  
+  <div class="docs-section">
+    <h2>User Profile</h2>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-get">GET</span>
+        <span class="endpoint-path">/api/auth/profile</span>
+        <span class="auth-required">Required</span>
+      </div>
+      <p>Get the authenticated user's profile information.</p>
+    </div>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-put">PUT</span>
+        <span class="endpoint-path">/api/auth/profile</span>
+        <span class="auth-required">Required</span>
+      </div>
+      <p>Update the authenticated user's profile information.</p>
+      <div class="code-block">
+{
+  "name": "Updated Name",
+  "contact_details": "Updated contact info"
+}
+      </div>
+    </div>
+  </div>
+  
+  <div class="docs-section">
+    <h2>Food Listings</h2>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-post">POST</span>
+        <span class="endpoint-path">/api/foods/add</span>
+        <span class="auth-required">Required</span>
+      </div>
+      <p>Add a new food listing (restaurants only).</p>
+      <div class="code-block">
+{
+  "title": "20 Chicken Wraps",
+  "description": "Fresh chicken wraps with vegetables",
+  "quantity": "20 servings",
+  "location": "123 Main St",
+  "contact_details": "Call 555-1234"
+}
+      </div>
+    </div>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-get">GET</span>
+        <span class="endpoint-path">/api/foods/all</span>
+        <span class="auth-required">Required</span>
+      </div>
+      <p>Get all food listings (organizations only).</p>
+    </div>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-get">GET</span>
+        <span class="endpoint-path">/api/foods/my</span>
+        <span class="auth-required">Required</span>
+      </div>
+      <p>Get food listings for the authenticated restaurant.</p>
+    </div>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-post">POST</span>
+        <span class="endpoint-path">/api/foods/claim/{id}</span>
+        <span class="auth-required">Required</span>
+      </div>
+      <p>Claim a food listing (organizations only).</p>
+    </div>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-get">GET</span>
+        <span class="endpoint-path">/api/foods/{id}</span>
+        <span class="auth-required">Required</span>
+      </div>
+      <p>Get a specific food listing by ID.</p>
+    </div>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-put">PUT</span>
+        <span class="endpoint-path">/api/foods/{id}</span>
+        <span class="auth-required">Required</span>
+      </div>
+      <p>Update a food listing (restaurant owner only).</p>
+      <div class="code-block">
+{
+  "title": "Updated Title",
+  "description": "Updated description"
+}
+      </div>
+    </div>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-delete">DELETE</span>
+        <span class="endpoint-path">/api/foods/{id}</span>
+        <span class="auth-required">Required</span>
+      </div>
+      <p>Delete a food listing (restaurant owner only).</p>
+    </div>
+  </div>
+  
+  <div class="docs-section">
+    <h2>Search and Statistics</h2>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-get">GET</span>
+        <span class="endpoint-path">/api/foods/search</span>
+        <span class="auth-required">Required</span>
+      </div>
+      <p>Search food listings with optional query and filter parameters.</p>
+      <p>Parameters: q (search query), filter (all|available|claimed)</p>
+    </div>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-get">GET</span>
+        <span class="endpoint-path">/api/foods/stats</span>
+        <span class="auth-required">Required</span>
+      </div>
+      <p>Get food listing statistics.</p>
+    </div>
+  </div>
+  
+  <div class="docs-section">
+    <h2>Health Checks</h2>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-get">GET</span>
+        <span class="endpoint-path">/api/health</span>
+        <span class="auth-required">Public</span>
+      </div>
+      <p>Basic health check for the API.</p>
+    </div>
+    
+    <div class="endpoint">
+      <div>
+        <span class="endpoint-method method-get">GET</span>
+        <span class="endpoint-path">/api/health/detailed</span>
+        <span class="auth-required">Public</span>
+      </div>
+      <p>Detailed health check with more information.</p>
+    </div>
+  </div>
+  
+  <div class="note">
+    <h3>Authentication Headers</h3>
+    <p>For endpoints that require authentication, include the following header in your requests:</p>
+    <div class="code-block">
+Authorization: Bearer your-access-token
+    </div>
+  </div>
+</section>
+
+<script src="/assets/js/debug.js"></script>
+<script src="/assets/js/auth-manager.js"></script>
+<script src="/assets/js/app.js"></script>
+
+<footer class="footer">
+  <div class="container foot-inner">
+    <div>© <span id="year"></span> FoodRescue • Every meal saved counts.</div>
+    <nav>
+      <a href="/how-it-works.html">How it Works</a>
+      <a href="/restaurants.html">Restaurants</a>
+      <a href="/organizations.html">Organizations</a>
+      <a href="/impact.html">Impact</a>
+    </nav>
+  </div>
+</footer>
+</div>
+</body>
+</html>

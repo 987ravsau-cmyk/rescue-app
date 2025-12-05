@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Browse Food · FoodRescue</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/images/placeholder.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+  <script src="/assets/js/debug.js"></script>
+  <script src="/assets/js/auth-manager.js"></script>
+  <script src="/assets/js/app.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<header class="header">
+  <div class="container head-inner">
+    <a class="brand" href="/index.html">
+      <span class="logo">🥗</span>
+      <span class="brand-name">FoodRescue</span>
+    </a>
+    <nav class="nav" id="navLinks">
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">For Restaurants</a>
+      <a href="/organizations.html">For Organizations</a>
+      <a href="/impact.html">Impact</a>
+      <a class="hide authed" id="linkAddFood" href="/add-food.html">Post Food</a>
+      <a id="linkBrowseFood" href="/browse-food.html">Browse Food</a>
+    </nav>
+    <div class="actions" id="authArea">
+      <button class="dark-mode-toggle" id="darkModeToggle" aria-label="Toggle dark mode">
+        <i class="fas fa-moon"></i>
+      </button>
+      <a class="btn ghost hide" id="btnSignIn" href="/signin.html">Sign In</a>
+      <a class="btn grad hide" id="btnGetStarted" href="/signup.html">Get Started</a>
+      <button class="btn solid hide authed" id="btnLogout">Logout</button>
+    </div>
+    <button class="menu" id="menuBtn" aria-label="Menu">
+      <i class="fas fa-bars"></i>
+    </button>
+  </div>
+</header>
+
+<section class="container pad">
+  <div class="hero-content center">
+    <h1>Browse Available Food</h1>
+    <p class="lead">Find surplus food from local restaurants to help feed your community</p>
+  </div>
+  
+  <!-- Search and Filter Section -->
+  <div class="card">
+    <div class="search-filter-section">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search by food name or description..." />
+        <button class="btn solid" id="searchBtn">
+          <i class="fas fa-search"></i> Search
+        </button>
+      </div>
+      
+      <div class="filters">
+        <div class="filter-group">
+          <label for="categoryFilter">Category</label>
+          <select id="categoryFilter">
+            <option value="all">All Categories</option>
+            <option value="prepared_meals">Prepared Meals</option>
+            <option value="baked_goods">Baked Goods</option>
+            <option value="fresh_produce">Fresh Produce</option>
+            <option value="dairy">Dairy</option>
+            <option value="meat">Meat</option>
+            <option value="seafood">Seafood</option>
+            <option value="beverages">Beverages</option>
+            <option value="packaged_foods">Packaged Foods</option>
+            <option value="leftovers">Leftovers</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label for="dietaryFilter">Dietary Preference</label>
+          <select id="dietaryFilter">
+            <option value="all">All Preferences</option>
+            <option value="vegetarian">Vegetarian</option>
+            <option value="vegan">Vegan</option>
+            <option value="gluten_free">Gluten-Free</option>
+            <option value="dairy_free">Dairy-Free</option>
+            <option value="nut_free">Nut-Free</option>
+            <option value="kosher">Kosher</option>
+            <option value="halal">Halal</option>
+            <option value="organic">Organic</option>
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter">
+            <option value="available">Available</option>
+            <option value="all">All</option>
+            <option value="claimed">Claimed</option>
+          </select>
+        </div>
+        
+        <div class="filter-actions">
+          <button class="btn ghost" id="clearFiltersBtn">Clear Filters</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Toggle View Button -->
+  <div class="view-toggle">
+    <button class="btn ghost" id="toggleMapView">
+      <i class="fas fa-map-marked-alt"></i> Show Map View
+    </button>
+    <button class="btn ghost" id="resetMap" style="display: none;">
+      <i class="fas fa-sync-alt"></i> Reset Map
+    </button>
+  </div>
+  
+  <!-- Map Container -->
+  <div id="mapContainer" class="map-container hide">
+    <div id="foodMap"></div>
+  </div>
+  
+  <!-- Food Items Container -->
+  <div id="foodsContainer" class="foods-grid">
+    <!-- Food items will be loaded here -->
+    <div class="loading">Loading food items...</div>
+  </div>
+  
+  <!-- Load More Container -->
+  <div id="loadMoreContainer" class="load-more-container">
+    <!-- Load more button will be added here -->
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container foot-inner">
+    <div>© <span id="year"></span> FoodRescue • Every meal saved counts.</div>
+    <nav>
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">Restaurants</a>
+      <a href="/organizations.html">Organizations</a>
+      <a href="/impact.html">Impact</a>
+    </nav>
+  </div>
+</footer>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  // Set current year
+  document.getElementById('year').textContent = new Date().getFullYear();
+  
+  // Check if user is authenticated
+  if (!authManager.isAuthenticated()) {
+    // Redirect to login page if not authenticated
+    window.location.href = '/signin.html';
+    return;
+  }
+  
+  // Get user role for displaying appropriate information
+  const user = authManager.getUser();
+  window.currentUserRole = user ? user.role : null;
+  
+  // Dark mode toggle
+  const darkModeToggle = document.getElementById('darkModeToggle');
+  const currentTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  
+  if (currentTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+  }
+  
+  darkModeToggle.addEventListener('click', () => {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    
+    if (newTheme === 'dark') {
+      darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+    } else {
+      darkModeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+    }
+  });
+  
+  // Mobile menu toggle
+  const menuBtn = document.getElementById('menuBtn');
+  const nav = document.querySelector('.nav');
+  
+  menuBtn.addEventListener('click', () => {
+    nav.classList.toggle('show');
+  });
+  
+  // Map functionality
+  let map;
+  let markers = [];
+  
+  // Toggle map view
+  const toggleMapViewBtn = document.getElementById('toggleMapView');
+  const resetMapBtn = document.getElementById('resetMap');
+  const mapContainer = document.getElementById('mapContainer');
+  
+  toggleMapViewBtn.addEventListener('click', () => {
+    mapContainer.classList.toggle('hide');
+    if (!mapContainer.classList.contains('hide') && !map) {
+      initMap();
+    }
+    toggleMapViewBtn.innerHTML = mapContainer.classList.contains('hide') ? 
+      '<i class="fas fa-map-marked-alt"></i> Show Map View' : 
+      '<i class="fas fa-list"></i> Show List View';
+    
+    // Show/hide reset button
+    resetMapBtn.style.display = mapContainer.classList.contains('hide') ? 'none' : 'inline-block';
+  });
+  
+  // Reset map view
+  resetMapBtn.addEventListener('click', () => {
+    if (map) {
+      map.setView([37.7749, -122.4194], 13);
+    }
+  });
+  
+  // Initialize map
+  function initMap() {
+    map = L.map('foodMap').setView([37.7749, -122.4194], 13); // Default to San Francisco
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+    
+    // Load food items and add markers
+    loadFoodMarkers();
+  }
+  
+  // Load food markers on map
+  async function loadFoodMarkers(searchParams = {}) {
+    if (!map) return;
+    
+    // Clear existing markers
+    markers.forEach(marker => map.removeLayer(marker));
+    markers = [];
+    
+    try {
+      // Build query string from search params
+      const queryParams = new URLSearchParams({
+        filter: 'available',
+        ...searchParams
+      });
+      
+      const response = await fetch(`/api/foods/search?${queryParams}`);
+      const result = await response.json();
+      
+      if (result.success && result.data.items) {
+        result.data.items.forEach(food => {
+          // Note: This assumes latitude and longitude are stored in the food object
+          // In a real implementation, you would need to geocode addresses or store coordinates
+          if (food.latitude && food.longitude) {
+            const marker = L.marker([food.latitude, food.longitude]).addTo(map);
+            marker.bindPopup(`
+              <div class="map-popup">
+                <h4>${food.food_name}</h4>
+                <p>${food.description || 'No description'}</p>
+                <p><strong>Quantity:</strong> ${food.quantity || 'Not specified'}</p>
+                <p><strong>Expires:</strong> ${food.expiry_date ? new Date(food.expiry_date).toLocaleDateString() : 'Not specified'}</p>
+                <button class="btn ghost small" onclick="centerOnFood(${food.id})">View Details</button>
+              </div>
+            `);
+            markers.push(marker);
+          }
+        });
+      }
+    } catch (error) {
+      console.error('Error loading food markers:', error);
+    }
+  }
+  
+  // Center map on specific food item
+  window.centerOnFood = function(foodId) {
+    // This would scroll to the food item in the list
+    const foodElement = document.querySelector(`[data-food-id="${foodId}"]`);
+    if (foodElement) {
+      foodElement.scrollIntoView({ behavior: 'smooth' });
+      foodElement.classList.add('highlight');
+      setTimeout(() => foodElement.classList.remove('highlight'), 2000);
+    }
+  };
+  
+  // === SEARCH AND FILTER FUNCTIONALITY ===
+  
+  // Get filter elements
+  const searchInput = document.getElementById('searchInput');
+  const categoryFilter = document.getElementById('categoryFilter');
+  const dietaryFilter = document.getElementById('dietaryFilter');
+  const statusFilter = document.getElementById('statusFilter');
+  const searchBtn = document.getElementById('searchBtn');
+  const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+  
+  // Current search parameters
+  let currentSearchParams = {
+    filter: 'available'
+  };
+  
+  // Load food items for list view
+  async function loadFoodItems(searchParams = {}) {
+    const foodsContainer = document.getElementById('foodsContainer');
+    const loadMoreContainer = document.getElementById('loadMoreContainer');
+    
+    try {
+      // Show loading indicator
+      foodsContainer.innerHTML = '<div class="loading">Loading food items...</div>';
+      
+      // Build query string from search params
+      const queryParams = new URLSearchParams({
+        filter: 'all', // Show all foods including claimed ones
+        ...searchParams
+      });
+      
+      // Fetch food items
+      const response = await fetch(`/api/foods/search?${queryParams}`);
+      const result = await response.json();
+      
+      if (result.success && result.data.items) {
+        if (result.data.items.length === 0) {
+          foodsContainer.innerHTML = `
+            <div class="empty-state">
+              <h3>No Food Items Available</h3>
+              <p>Check back later for new food postings from local restaurants.</p>
+            </div>
+          `;
+          loadMoreContainer.innerHTML = '';
+        } else {
+          // Render food items
+          renderFoodItems(result.data.items);
+          
+          // Handle pagination
+          if (result.data.pagination.hasMore) {
+            loadMoreContainer.innerHTML = `
+              <button class="btn grad" id="loadMoreBtn">Load More</button>
+            `;
+            document.getElementById('loadMoreBtn').addEventListener('click', loadMoreItems);
+          } else {
+            loadMoreContainer.innerHTML = '';
+          }
+        }
+      } else {
+        foodsContainer.innerHTML = `
+            <div class="error-state">
+              <h3>Error Loading Food Items</h3>
+              <p>Unable to load food items at this time. Please try again later.</p>
+            </div>
+          `;
+      }
+    } catch (error) {
+      console.error('Error loading food items:', error);
+      foodsContainer.innerHTML = `
+        <div class="error-state">
+          <h3>Network Error</h3>
+          <p>Unable to connect to the server. Please check your connection and try again.</p>
+        </div>
+      `;
+    }
+  }
+  
+  // Render food items in the container
+  function renderFoodItems(items) {
+    const foodsContainer = document.getElementById('foodsContainer');
+    const userRole = window.currentUserRole;
+  
+    foodsContainer.innerHTML = items.map(food => {
+      // Determine what information to show based on user role and food status
+      let statusInfo = '';
+      
+      if (food.status === 'claimed') {
+        if (userRole === 'restaurant') {
+          // For restaurants, show that their food was claimed
+          const claimedByText = food.claimed_by_org ? `by ${food.claimed_by_org}` : 'by an organization';
+          statusInfo = `
+            <div class="food-status">
+              <span class="status-badge claimed">
+                <i class="fas fa-check-circle"></i>
+                Claimed ${claimedByText}
+              </span>
+            </div>
+            <div class="claimed-info">
+              <p><i class="fas fa-info-circle"></i> Your food has been claimed ${claimedByText}.</p>
+              ${food.claims && food.claims.length > 0 && food.claims[0].claimed_at ? `<p class="muted">Claimed on: ${new Date(food.claims[0].claimed_at).toLocaleDateString()}</p>` : ''}
+            </div>
+          `;
+        } else if (userRole === 'organization') {
+          // For organizations, show if they claimed it or if it was claimed by someone else
+          const claimedByText = food.claimed_by_org ? `by ${food.claimed_by_org}` : 'by an organization';
+          statusInfo = `
+            <div class="food-status">
+              <span class="status-badge claimed">
+                <i class="fas fa-check-circle"></i>
+                Claimed ${claimedByText}
+              </span>
+            </div>
+            <div class="claimed-info">
+              <p><i class="fas fa-info-circle"></i> This food has been claimed ${claimedByText}.</p>
+              ${food.claims && food.claims.length > 0 && food.claims[0].claimed_at ? `<p class="muted">Claimed on: ${new Date(food.claims[0].claimed_at).toLocaleDateString()}</p>` : ''}
+            </div>
+          `;
+        } else {
+          // For other users or unauthenticated
+          const claimedByText = food.claimed_by_org ? `by ${food.claimed_by_org}` : 'by an organization';
+          statusInfo = `
+            <div class="food-status">
+              <span class="status-badge claimed">
+                <i class="fas fa-check-circle"></i>
+                Claimed ${claimedByText}
+              </span>
+            </div>
+            <div class="claimed-info">
+              <p><i class="fas fa-info-circle"></i> This food has been claimed ${claimedByText}.</p>
+            </div>
+          `;
+        }
+      } else {
+        // Food is available
+        statusInfo = `
+          <div class="food-card-actions">
+            <button class="btn solid claim-btn" data-food-id="${food.id}">Claim Food</button>
+          </div>
+        `;
+      }
+      
+      return `
+        <div class="card food-card" data-food-id="${food.id}">
+          <div class="food-card-image">
+            <img src="${food.image_url || '/assets/images/placeholder.svg'}" alt="${food.food_name}" onerror="this.src='/assets/images/placeholder.svg'">
+          </div>
+          <div class="food-card-content">
+            <h3>${food.food_name}</h3>
+            <p class="food-description">${food.description || 'No description provided'}</p>
+            <div class="food-details">
+              <div class="detail-item">
+                <i class="fas fa-utensils"></i>
+                <span>Quantity: ${food.quantity}</span>
+              </div>
+              <div class="detail-item">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Expires: ${food.expiry_date ? new Date(food.expiry_date).toLocaleDateString() : 'Not specified'}</span>
+              </div>
+              <div class="detail-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>${food.pickup_location || 'Location not specified'}</span>
+              </div>
+              ${food.category ? `
+              <div class="detail-item">
+                <i class="fas fa-tag"></i>
+                <span>${food.category.replace('_', ' ')}</span>
+              </div>
+              ` : ''}
+              ${food.dietary_preferences && food.dietary_preferences.length > 0 ? `
+              <div class="detail-item">
+                <i class="fas fa-leaf"></i>
+                <span>${food.dietary_preferences.join(', ')}</span>
+              </div>
+              ` : ''}
+              ${food.restaurants ? `
+              <div class="detail-item">
+                <i class="fas fa-warehouse"></i>
+                <span>${food.restaurants.name}</span>
+              </div>
+              <div class="detail-item">
+                <i class="fas fa-envelope"></i>
+                <span>${food.restaurants.email}</span>
+              </div>
+              ` : ''}
+              ${food.contact_details ? `
+              <div class="detail-item">
+                <i class="fas fa-phone"></i>
+                <span>${food.contact_details}</span>
+              </div>
+              ` : ''}
+            </div>
+            ${statusInfo}
+          </div>
+        </div>
+      `;
+    }).join('');
+    
+    // Add event listeners to claim buttons
+    document.querySelectorAll('.claim-btn').forEach(button => {
+      button.addEventListener('click', (e) => {
+        const foodId = e.target.dataset.foodId;
+        claimFood(foodId);
+      });
+    });
+  }
+  
+  // Load more items (pagination)
+  async function loadMoreItems() {
+    // This would implement pagination if needed
+    console.log('Load more items functionality would go here');
+  }
+  
+  // Claim food function
+  async function claimFood(foodId) {
+    try {
+      const response = await fetch(`/api/foods/claim/${foodId}`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${authManager.getAccessToken()}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      const result = await response.json();
+      
+      if (result.success) {
+        // Show success message
+        alert('Food claimed successfully!');
+        // Reload the food items
+        loadFoodItems(currentSearchParams);
+      } else {
+        alert('Error claiming food: ' + (result.error || 'Unknown error'));
+      }
+    } catch (error) {
+      console.error('Error claiming food:', error);
+      alert('Network error while claiming food. Please try again.');
+    }
+  }
+  
+  // Search button event listener
+  searchBtn.addEventListener('click', () => {
+    performSearch();
+  });
+  
+  // Search input enter key event listener
+  searchInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      performSearch();
+    }
+  });
+  
+  // Perform search with current filters
+  function performSearch() {
+    currentSearchParams = {
+      q: searchInput.value.trim(),
+      category: categoryFilter.value !== 'all' ? categoryFilter.value : undefined,
+      dietary: dietaryFilter.value !== 'all' ? dietaryFilter.value : undefined,
+      filter: statusFilter.value
+    };
+    
+    // Remove undefined values
+    Object.keys(currentSearchParams).forEach(key => {
+      if (currentSearchParams[key] === undefined) {
+        delete currentSearchParams[key];
+      }
+    });
+    
+    loadFoodItems(currentSearchParams);
+    
+    // Update map markers if map is visible
+    if (!mapContainer.classList.contains('hide')) {
+      loadFoodMarkers(currentSearchParams);
+    }
+  }
+  
+  // Clear filters button event listener
+  clearFiltersBtn.addEventListener('click', () => {
+    // Reset all filter inputs
+    searchInput.value = '';
+    categoryFilter.value = 'all';
+    dietaryFilter.value = 'all';
+    statusFilter.value = 'available';
+    
+    // Reset search params and reload
+    currentSearchParams = { filter: 'available' };
+    loadFoodItems(currentSearchParams);
+    
+    // Update map markers if map is visible
+    if (!mapContainer.classList.contains('hide')) {
+      loadFoodMarkers(currentSearchParams);
+    }
+  });
+  
+  // Filter change event listeners
+  categoryFilter.addEventListener('change', performSearch);
+  dietaryFilter.addEventListener('change', performSearch);
+  statusFilter.addEventListener('change', performSearch);
+  
+  // Initial load of food items
+  loadFoodItems();
+  
+  // Register service worker for PWA
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(registration => {
+          console.log('SW registered: ', registration);
+        })
+        .catch(registrationError => {
+          console.log('SW registration failed: ', registrationError);
+        });
+    });
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Claims · FoodRescue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <script src="/assets/js/debug.js"></script>
+  <script src="/assets/js/auth-manager.js"></script>
+  <script src="/assets/js/app.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<header class="header">
+  <div class="container head-inner">
+    <a class="brand" href="/index.html">
+      <span class="logo">🥗</span>
+      <span class="brand-name">FoodRescue</span>
+    </a>
+    <nav class="nav" id="navLinks">
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">For Restaurants</a>
+      <a href="/organizations.html">For Organizations</a>
+      <a href="/impact.html">Impact</a>
+      <a class="hide authed" id="linkAddFood" href="/add-food.html">Post Food</a>
+      <a id="linkBrowseFood" href="/browse-food.html">Browse Food</a>
+    </nav>
+    <div class="actions" id="authArea">
+      <button class="dark-mode-toggle" id="darkModeToggle" aria-label="Toggle dark mode">
+        <i class="fas fa-moon"></i>
+      </button>
+      <a class="btn ghost hide" id="btnSignIn" href="/signin.html">Sign In</a>
+      <a class="btn grad hide" id="btnGetStarted" href="/signup.html">Get Started</a>
+      <button class="btn solid hide authed" id="btnLogout">Logout</button>
+    </div>
+    <button class="menu" id="menuBtn" aria-label="Menu">
+      <i class="fas fa-bars"></i>
+    </button>
+  </div>
+</header>
+
+<section class="container pad">
+  <div class="hero-content center">
+    <h1>My Claims</h1>
+    <p class="lead">View the food items you've claimed</p>
+  </div>
+  
+  <!-- Food Items Container -->
+  <div id="foodsContainer" class="foods-grid">
+    <!-- Food items will be loaded here -->
+    <div class="loading">Loading your claimed foods...</div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container foot-inner">
+    <div>© <span id="year"></span> FoodRescue • Every meal saved counts.</div>
+    <nav>
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">Restaurants</a>
+      <a href="/organizations.html">Organizations</a>
+      <a href="/impact.html">Impact</a>
+    </nav>
+  </div>
+</footer>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  // Set current year
+  document.getElementById('year').textContent = new Date().getFullYear();
+  
+  // Dark mode toggle
+  const darkModeToggle = document.getElementById('darkModeToggle');
+  const currentTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  
+  if (currentTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+  }
+  
+  darkModeToggle.addEventListener('click', () => {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    
+    if (newTheme === 'dark') {
+      darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+    } else {
+      darkModeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+    }
+  });
+  
+  // Mobile menu toggle
+  const menuBtn = document.getElementById('menuBtn');
+  const nav = document.querySelector('.nav');
+  
+  menuBtn.addEventListener('click', () => {
+    nav.classList.toggle('show');
+  });
+  
+  // Check authentication
+  if (!authManager.isAuthenticated()) {
+    window.location.href = '/signin.html';
+    return;
+  }
+  
+  // Check if user is an organization
+  const user = authManager.getUser();
+  if (user.role !== 'organization') {
+    // Redirect non-organizations to browse page
+    window.location.href = '/browse-food.html';
+    return;
+  }
+  
+  // Load organization's claimed foods
+  await loadOrganizationClaims();
+});
+
+// Load organization's claimed foods
+async function loadOrganizationClaims() {
+  const foodsContainer = document.getElementById('foodsContainer');
+  
+  try {
+    const token = authManager.getAccessToken();
+    const response = await fetch('/api/foods/my-claims', {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    
+    const result = await response.json();
+    
+    if (result.success && result.data.items) {
+      if (result.data.items.length === 0) {
+        foodsContainer.innerHTML = `
+          <div class="empty-state">
+            <h3>No Claims Yet</h3>
+            <p>You haven't claimed any food items yet.</p>
+            <div class="actions mt">
+              <a class="btn grad" href="/browse-food.html">Browse Available Food</a>
+            </div>
+          </div>
+        `;
+      } else {
+        renderClaimedFoodItems(result.data.items);
+      }
+    } else {
+      foodsContainer.innerHTML = `
+        <div class="error-state">
+          <h3>Error Loading Claims</h3>
+          <p>Unable to load your claims at this time. Please try again later.</p>
+        </div>
+      `;
+    }
+  } catch (error) {
+    console.error('Error loading organization claims:', error);
+    foodsContainer.innerHTML = `
+      <div class="error-state">
+        <h3>Network Error</h3>
+        <p>Unable to connect to the server. Please check your connection and try again.</p>
+      </div>
+    `;
+  }
+}
+
+// Render claimed food items in the container
+function renderClaimedFoodItems(items) {
+  const foodsContainer = document.getElementById('foodsContainer');
+  foodsContainer.innerHTML = items.map(food => `
+    <div class="card food-card" data-food-id="${food.id}">
+      <div class="food-card-image">
+        <img src="${food.image_url || '/assets/images/placeholder.svg'}" alt="${food.food_name}" onerror="this.src='/assets/images/placeholder.svg'">
+      </div>
+      <div class="food-card-content">
+        <h3>${food.food_name}</h3>
+        <p class="food-description">${food.description || 'No description provided'}</p>
+        <div class="food-details">
+          <div class="detail-item">
+            <i class="fas fa-utensils"></i>
+            <span>Quantity: ${food.quantity}</span>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Expires: ${food.expiry_date ? new Date(food.expiry_date).toLocaleDateString() : 'Not specified'}</span>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>${food.pickup_location || 'Location not specified'}</span>
+          </div>
+          ${food.category ? `
+          <div class="detail-item">
+            <i class="fas fa-tag"></i>
+            <span>${food.category.replace('_', ' ')}</span>
+          </div>
+          ` : ''}
+          ${food.dietary_preferences && food.dietary_preferences.length > 0 ? `
+          <div class="detail-item">
+            <i class="fas fa-leaf"></i>
+            <span>${food.dietary_preferences.join(', ')}</span>
+          </div>
+          ` : ''}
+        </div>
+        <div class="food-status">
+          <span class="status-badge claimed">
+            <i class="fas fa-check-circle"></i>
+            Claimed by You
+          </span>
+        </div>
+        <div class="claimed-info">
+          <p><i class="fas fa-info-circle"></i> You claimed this food on ${food.claimed_at ? new Date(food.claimed_at).toLocaleDateString() : 'Unknown date'}.</p>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+</script>
+
+</body>
+</html>

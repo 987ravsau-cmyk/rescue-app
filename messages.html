@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Messages · FoodRescue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <script src="/assets/js/debug.js"></script>
+  <script src="/assets/js/auth-manager.js"></script>
+  <script src="/assets/js/app.js"></script>
+  <style>
+    .messages-container {
+      display: flex;
+      gap: 1rem;
+      height: 70vh;
+    }
+    
+    .message-list {
+      flex: 1;
+      background: white;
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: var(--shadow-lg);
+      overflow-y: auto;
+    }
+    
+    .message-item {
+      padding: 1rem;
+      border-bottom: 1px solid var(--light-gray);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    .message-item:hover {
+      background: var(--light);
+    }
+    
+    .message-item.unread {
+      background: var(--primary-light);
+      font-weight: 600;
+    }
+    
+    .message-preview {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+    
+    .message-sender {
+      font-weight: 600;
+    }
+    
+    .message-time {
+      font-size: 0.8rem;
+      color: var(--gray);
+    }
+    
+    .message-content {
+      font-size: 0.9rem;
+      color: var(--dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .message-view {
+      flex: 2;
+      background: white;
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .message-header {
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--light-gray);
+      margin-bottom: 1rem;
+    }
+    
+    .message-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 0;
+    }
+    
+    .message-text {
+      background: var(--light);
+      padding: 1rem;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      max-width: 80%;
+    }
+    
+    .message-text.sent {
+      background: var(--primary-light);
+      margin-left: auto;
+    }
+    
+    .message-input {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    
+    .message-input textarea {
+      flex: 1;
+      resize: none;
+      height: 60px;
+    }
+    
+    .empty-state {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--gray);
+    }
+    
+    .compose-btn {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      font-size: 2rem;
+      cursor: pointer;
+      box-shadow: var(--shadow-xl);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    
+    .compose-btn:hover {
+      background: var(--primary-dark);
+      transform: scale(1.05);
+    }
+    
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      display: none;
+    }
+    
+    .modal.show {
+      display: flex;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--gray);
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="/index.html">
+      <span class="logo">🥗</span>
+      <span class="brand-name">FoodRescue</span>
+    </a>
+    <nav class="links" id="navLinks">
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">For Restaurants</a>
+      <a href="/organizations.html">For Organizations</a>
+      <a href="/impact.html">Impact</a>
+      <a class="hide authed" id="linkAddFood" href="/add-food.html">Post Food</a>
+      <a id="linkBrowseFood" href="/browse-food.html">Browse Food</a>
+    </nav>
+    <div class="actions" id="authArea">
+      <a class="btn ghost hide" id="btnSignIn" href="/signin.html">Sign In</a>
+      <a class="btn grad hide" id="btnGetStarted" href="/signup.html">Get Started</a>
+      <button class="btn solid hide authed" id="btnLogout">Logout</button>
+    </div>
+    <button class="menu" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<section class="container pad">
+  <div class="auth">
+    <h1>Messages</h1>
+    
+    <div class="messages-container">
+      <div class="message-list" id="messageList">
+        <div class="empty-state">
+          <p>Loading messages...</p>
+        </div>
+      </div>
+      
+      <div class="message-view" id="messageView">
+        <div class="empty-state">
+          <p>Select a message to view</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<button class="compose-btn" id="composeBtn">+</button>
+
+<div class="modal" id="composeModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Send Message</h2>
+      <button class="modal-close" id="closeModal">&times;</button>
+    </div>
+    <form id="composeForm">
+      <div class="form-group">
+        <label for="recipientEmail">Recipient Email</label>
+        <input type="email" id="recipientEmail" required />
+      </div>
+      <div class="form-group">
+        <label for="messageContent">Message</label>
+        <textarea id="messageContent" required></textarea>
+      </div>
+      <div class="form-group">
+        <button type="submit" class="btn grad full-width">Send Message</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const token = localStorage.getItem('FR_TOKEN') || authManager.getAccessToken();
+  if (!token) {
+    window.location.href = '/signin.html';
+    return;
+  }
+  
+  // Load messages
+  await loadMessages(token);
+  
+  // Set up compose button
+  document.getElementById('composeBtn').addEventListener('click', () => {
+    document.getElementById('composeModal').classList.add('show');
+  });
+  
+  // Set up close modal
+  document.getElementById('closeModal').addEventListener('click', () => {
+    document.getElementById('composeModal').classList.remove('show');
+  });
+  
+  // Set up compose form
+  document.getElementById('composeForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await sendMessage(token);
+  });
+});
+
+async function loadMessages(token) {
+  try {
+    const response = await fetch('/api/messages', {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    
+    if (!response.ok) {
+      if (response.status === 401) {
+        // Token might be expired, redirect to login
+        localStorage.removeItem('FR_TOKEN');
+        window.location.href = '/signin.html';
+        return;
+      }
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    const data = await response.json();
+    if (data.ok && data.messages) {
+      renderMessageList(data.messages);
+    }
+  } catch (error) {
+    console.error('Failed to load messages:', error);
+    document.getElementById('messageList').innerHTML = '<div class="empty-state"><p>Failed to load messages</p></div>';
+  }
+}
+
+function renderMessageList(messages) {
+  const list = document.getElementById('messageList');
+  
+  if (messages.length === 0) {
+    list.innerHTML = '<div class="empty-state"><p>No messages</p></div>';
+    return;
+  }
+  
+  list.innerHTML = messages.map(message => {
+    const createdDate = new Date(message.created_at);
+    const timeAgo = getTimeAgo(createdDate);
+    
+    return `
+      <div class="message-item ${!message.is_read ? 'unread' : ''}" data-id="${message.id}">
+        <div class="message-preview">
+          <div class="message-sender">${message.sender_email === getCurrentUser() ? 'You' : message.sender_name || message.sender_email}</div>
+          <div class="message-time">${timeAgo}</div>
+        </div>
+        <div class="message-content">${message.message}</div>
+      </div>
+    `;
+  }).join('');
+  
+  // Add click handlers for messages
+  document.querySelectorAll('.message-item').forEach(item => {
+    item.addEventListener('click', async () => {
+      const messageId = item.getAttribute('data-id');
+      await viewMessage(messageId);
+      
+      // Mark as read
+      item.classList.remove('unread');
+    });
+  });
+}
+
+async function viewMessage(messageId) {
+  // In a real implementation, we would fetch the full message details
+  // For now, we'll just show a simple view
+  const view = document.getElementById('messageView');
+  view.innerHTML = `
+    <div class="message-header">
+      <h2>Message #${messageId}</h2>
+    </div>
+    <div class="message-body">
+      <div class="message-text">
+        This is a sample message. In a full implementation, this would show the complete message thread.
+      </div>
+      <div class="message-text sent">
+        This shows how sent messages would appear.
+      </div>
+    </div>
+    <div class="message-input">
+      <textarea placeholder="Type your reply..."></textarea>
+      <button class="btn solid">Send</button>
+    </div>
+  `;
+}
+
+async function sendMessage(token) {
+  const recipientEmail = document.getElementById('recipientEmail').value.trim();
+  const messageContent = document.getElementById('messageContent').value.trim();
+  
+  if (!recipientEmail || !messageContent) {
+    alert('Please fill in all fields');
+    return;
+  }
+  
+  try {
+    const response = await fetch('/api/messages/send', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        recipient_email: recipientEmail,
+        message: messageContent
+      })
+    });
+    
+    const data = await response.json();
+    
+    if (response.ok && data.ok) {
+      new ui.Notification('Message sent successfully!', 'success').show();
+      document.getElementById('composeModal').classList.remove('show');
+      document.getElementById('composeForm').reset();
+      
+      // Reload messages
+      await loadMessages(token);
+    } else {
+      new ui.Notification('Failed to send message: ' + (data.error || 'Unknown error'), 'error').show();
+    }
+  } catch (error) {
+    console.error('Failed to send message:', error);
+    new ui.Notification('Failed to send message: ' + error.message, 'error').show();
+  }
+}
+
+function getTimeAgo(date) {
+  const now = new Date();
+  const seconds = Math.floor((now - date) / 1000);
+  
+  if (seconds < 60) return 'Just now';
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+  return `${Math.floor(seconds / 86400)}d ago`;
+}
+
+function getCurrentUser() {
+  // In a real implementation, this would get the current user's email
+  return localStorage.getItem('FR_USER_EMAIL') || 'current@example.com';
+}
+</script>
+
+<footer class="footer">
+  <div class="container foot-inner">
+    <div>© <span id="year"></span> FoodRescue • Every meal saved counts.</div>
+    <nav>
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">Restaurants</a>
+      <a href="/organizations.html">Organizations</a>
+      <a href="/impact.html">Impact</a>
+    </nav>
+  </div>
+</footer>
+</div>
+</body>
+</html>

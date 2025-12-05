@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Volunteer Dashboard · FoodRescue</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="/assets/js/debug.js"></script>
+  <script src="/assets/js/auth-manager.js"></script>
+  <script src="/assets/js/app.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<header class="header">
+  <div class="container head-inner">
+    <a class="brand" href="/index.html">
+      <span class="logo">🥗</span>
+      <span class="brand-name">FoodRescue</span>
+    </a>
+    <nav class="nav">
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/browse-food.html">Browse Food</a>
+      <a href="/forum.html">Community</a>
+      <a href="/volunteer-dashboard.html" class="active">Volunteers</a>
+      <a href="/inventory.html">Inventory</a>
+    </nav>
+    <div class="actions" id="authArea">
+      <button class="dark-mode-toggle" id="darkModeToggle" aria-label="Toggle dark mode">
+        <i class="fas fa-moon"></i>
+      </button>
+      <a class="btn ghost hide" id="btnSignIn" href="/signin.html">Sign In</a>
+      <a class="btn grad hide" id="btnGetStarted" href="/signup.html">Get Started</a>
+      <button class="btn solid hide authed" id="btnLogout">Logout</button>
+    </div>
+    <button class="menu" id="menuBtn" aria-label="Menu">
+      <i class="fas fa-bars"></i>
+    </button>
+  </div>
+</header>
+
+<section class="container pad">
+  <div class="hero-content center">
+    <h1>Volunteer Dashboard</h1>
+    <p class="lead">Manage your volunteer activities and contribute to food rescue efforts</p>
+  </div>
+  
+  <!-- Volunteer Profile Section -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Your Volunteer Profile</h2>
+    </div>
+    <div class="card-body">
+      <div id="volunteerProfile">
+        <p class="center muted">Loading volunteer profile...</p>
+      </div>
+      
+      <div id="volunteerForm" class="hide">
+        <form id="volunteerProfileForm">
+          <div class="form-row">
+            <div class="form-col">
+              <div class="form-group">
+                <label for="volunteerName">Full Name</label>
+                <input type="text" id="volunteerName" required />
+              </div>
+            </div>
+            <div class="form-col">
+              <div class="form-group">
+                <label for="volunteerEmail">Email</label>
+                <input type="email" id="volunteerEmail" required />
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="volunteerPhone">Phone Number</label>
+            <input type="tel" id="volunteerPhone" />
+          </div>
+          
+          <div class="form-group">
+            <label for="volunteerSkills">Skills & Interests</label>
+            <textarea id="volunteerSkills" placeholder="e.g., Driving, Cooking, Organization, Communication"></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label for="volunteerAvailability">Availability</label>
+            <textarea id="volunteerAvailability" placeholder="e.g., Weekends, Evenings, Anytime"></textarea>
+          </div>
+          
+          <div class="form-group">
+            <button type="submit" class="btn grad" id="saveVolunteerProfile">
+              <i class="fas fa-save"></i> Save Profile
+            </button>
+            <button type="button" class="btn ghost" id="cancelVolunteerProfile">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+      
+      <div id="registerVolunteer" class="hide center">
+        <p>Join our volunteer team to help with food rescue efforts!</p>
+        <button class="btn grad" id="registerVolunteerBtn">
+          <i class="fas fa-hands-helping"></i> Register as Volunteer
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Volunteer Events Section -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Your Volunteer Activities</h2>
+    </div>
+    <div class="card-body">
+      <div id="volunteerEvents">
+        <p class="center muted">Loading volunteer activities...</p>
+      </div>
+      
+      <div id="noEvents" class="hide center">
+        <p>No volunteer activities scheduled yet.</p>
+        <button class="btn grad" id="addEventBtn">
+          <i class="fas fa-plus"></i> Add Activity
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container foot-inner">
+    <div>© <span id="year"></span> FoodRescue • Every meal saved counts.</div>
+    <nav>
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">Restaurants</a>
+      <a href="/organizations.html">Organizations</a>
+      <a href="/impact.html">Impact</a>
+    </nav>
+  </div>
+</footer>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  // Set current year
+  document.getElementById('year').textContent = new Date().getFullYear();
+  
+  // Dark mode toggle
+  const darkModeToggle = document.getElementById('darkModeToggle');
+  const currentTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  
+  if (currentTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+  }
+  
+  darkModeToggle.addEventListener('click', () => {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    
+    if (newTheme === 'dark') {
+      darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+    } else {
+      darkModeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+    }
+  });
+  
+  // Mobile menu toggle
+  const menuBtn = document.getElementById('menuBtn');
+  const nav = document.querySelector('.nav');
+  
+  menuBtn.addEventListener('click', () => {
+    nav.classList.toggle('show');
+  });
+  
+  // Register service worker for PWA
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(registration => {
+          console.log('SW registered: ', registration);
+        })
+        .catch(registrationError => {
+          console.log('SW registration failed: ', registrationError);
+        });
+    });
+  }
+  
+  // Load volunteer profile
+  loadVolunteerProfile();
+  
+  // Event listeners
+  document.getElementById('registerVolunteerBtn').addEventListener('click', registerAsVolunteer);
+  document.getElementById('saveVolunteerProfile').addEventListener('click', saveVolunteerProfile);
+  document.getElementById('cancelVolunteerProfile').addEventListener('click', cancelVolunteerProfile);
+});
+
+// Load volunteer profile
+async function loadVolunteerProfile() {
+  try {
+    const token = localStorage.getItem('FR_TOKEN');
+    if (!token) {
+      showRegisterSection();
+      return;
+    }
+    
+    const response = await fetch('/api/volunteers/profile', {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    
+    const result = await response.json();
+    
+    if (result.ok && result.volunteer) {
+      displayVolunteerProfile(result.volunteer);
+      loadVolunteerEvents(result.volunteer.id);
+    } else {
+      showRegisterSection();
+    }
+  } catch (error) {
+    console.error('Error loading volunteer profile:', error);
+    showRegisterSection();
+  }
+}
+
+// Display volunteer profile
+function displayVolunteerProfile(volunteer) {
+  const profileContainer = document.getElementById('volunteerProfile');
+  profileContainer.innerHTML = `
+    <div class="volunteer-profile">
+      <h3>${volunteer.name}</h3>
+      <p><strong>Email:</strong> ${volunteer.email}</p>
+      ${volunteer.phone ? `<p><strong>Phone:</strong> ${volunteer.phone}</p>` : ''}
+      ${volunteer.skills ? `<p><strong>Skills:</strong> ${volunteer.skills}</p>` : ''}
+      ${volunteer.availability ? `<p><strong>Availability:</strong> ${volunteer.availability}</p>` : ''}
+      <button class="btn ghost" id="editVolunteerProfile">
+        <i class="fas fa-edit"></i> Edit Profile
+      </button>
+    </div>
+  `;
+  
+  document.getElementById('editVolunteerProfile').addEventListener('click', () => {
+    showEditForm(volunteer);
+  });
+  
+  profileContainer.classList.remove('hide');
+  document.getElementById('volunteerForm').classList.add('hide');
+  document.getElementById('registerVolunteer').classList.add('hide');
+}
+
+// Show registration section
+function showRegisterSection() {
+  document.getElementById('volunteerProfile').classList.add('hide');
+  document.getElementById('volunteerForm').classList.add('hide');
+  document.getElementById('registerVolunteer').classList.remove('hide');
+}
+
+// Show edit form
+function showEditForm(volunteer) {
+  document.getElementById('volunteerName').value = volunteer.name;
+  document.getElementById('volunteerEmail').value = volunteer.email;
+  document.getElementById('volunteerPhone').value = volunteer.phone || '';
+  document.getElementById('volunteerSkills').value = volunteer.skills || '';
+  document.getElementById('volunteerAvailability').value = volunteer.availability || '';
+  
+  document.getElementById('volunteerProfile').classList.add('hide');
+  document.getElementById('volunteerForm').classList.remove('hide');
+  document.getElementById('registerVolunteer').classList.add('hide');
+}
+
+// Register as volunteer
+async function registerAsVolunteer() {
+  const registerBtn = document.getElementById('registerVolunteerBtn');
+  registerBtn.disabled = true;
+  registerBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Registering...';
+  
+  try {
+    const token = localStorage.getItem('FR_TOKEN');
+    if (!token) {
+      window.location.href = '/signin.html';
+      return;
+    }
+    
+    const user = JSON.parse(localStorage.getItem('FR_USER') || '{}');
+    
+    const response = await fetch('/api/volunteers/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        name: user.name || '',
+        email: user.email || '',
+        phone: '',
+        skills: '',
+        availability: ''
+      })
+    });
+    
+    const result = await response.json();
+    
+    if (result.ok) {
+      new ui.Notification('Successfully registered as volunteer!', 'success').show();
+      loadVolunteerProfile();
+    } else {
+      throw new Error(result.error || 'Failed to register as volunteer');
+    }
+  } catch (error) {
+    console.error('Error registering as volunteer:', error);
+    new ui.Notification(error.message || 'Failed to register as volunteer', 'error').show();
+  } finally {
+    registerBtn.disabled = false;
+    registerBtn.innerHTML = '<i class="fas fa-hands-helping"></i> Register as Volunteer';
+  }
+}
+
+// Save volunteer profile
+async function saveVolunteerProfile(e) {
+  e.preventDefault();
+  
+  const saveBtn = document.getElementById('saveVolunteerProfile');
+  saveBtn.disabled = true;
+  saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+  
+  try {
+    const token = localStorage.getItem('FR_TOKEN');
+    if (!token) {
+      window.location.href = '/signin.html';
+      return;
+    }
+    
+    const response = await fetch('/api/volunteers/profile', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        name: document.getElementById('volunteerName').value,
+        phone: document.getElementById('volunteerPhone').value,
+        skills: document.getElementById('volunteerSkills').value,
+        availability: document.getElementById('volunteerAvailability').value
+      })
+    });
+    
+    const result = await response.json();
+    
+    if (result.ok) {
+      new ui.Notification('Profile saved successfully!', 'success').show();
+      displayVolunteerProfile(result.volunteer);
+    } else {
+      throw new Error(result.error || 'Failed to save profile');
+    }
+  } catch (error) {
+    console.error('Error saving volunteer profile:', error);
+    new ui.Notification(error.message || 'Failed to save profile', 'error').show();
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Profile';
+  }
+}
+
+// Cancel volunteer profile edit
+function cancelVolunteerProfile() {
+  loadVolunteerProfile();
+}
+
+// Load volunteer events
+async function loadVolunteerEvents(volunteerId) {
+  try {
+    const token = localStorage.getItem('FR_TOKEN');
+    if (!token) return;
+    
+    const response = await fetch(`/api/volunteers/events`, {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    
+    const result = await response.json();
+    
+    if (result.ok && result.events) {
+      displayVolunteerEvents(result.events);
+    } else {
+      showNoEvents();
+    }
+  } catch (error) {
+    console.error('Error loading volunteer events:', error);
+    showNoEvents();
+  }
+}
+
+// Display volunteer events
+function displayVolunteerEvents(events) {
+  const eventsContainer = document.getElementById('volunteerEvents');
+  if (!eventsContainer) return;
+  
+  if (!events || events.length === 0) {
+    showNoEvents();
+    return;
+  }
+  
+  let eventsHTML = '<div class="events-list">';
+  events.forEach(event => {
+    eventsHTML += `
+      <div class="event-card">
+        <div class="event-header">
+          <h4>${event.event_type || 'Volunteer Activity'}</h4>
+          <span class="event-status ${event.status || 'scheduled'}">${event.status || 'Scheduled'}</span>
+        </div>
+        <div class="event-details">
+          ${event.description ? `<p>${event.description}</p>` : ''}
+          ${event.location ? `<p><i class="fas fa-map-marker-alt"></i> ${event.location}</p>` : ''}
+          ${event.start_time ? `<p><i class="fas fa-calendar"></i> ${new Date(event.start_time).toLocaleString()}</p>` : ''}
+        </div>
+      </div>
+    `;
+  });
+  eventsHTML += '</div>';
+  
+  eventsContainer.innerHTML = eventsHTML;
+  eventsContainer.classList.remove('hide');
+  document.getElementById('noEvents').classList.add('hide');
+}
+
+// Show no events message
+function showNoEvents() {
+  const eventsContainer = document.getElementById('volunteerEvents');
+  if (!eventsContainer) return;
+  
+  eventsContainer.classList.add('hide');
+  document.getElementById('noEvents').classList.remove('hide');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How it Works · FoodRescue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <script src="/assets/js/debug.js"></script>
+  <script src="/assets/js/auth-manager.js"></script>
+  <script src="/assets/js/app.js"></script>
+</head>
+<body>
+<div class="page">
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="/index.html">
+      <span class="logo">🥗</span>
+      <span class="brand-name">FoodRescue</span>
+    </a>
+    <nav class="links" id="navLinks">
+      <a href="/how-it-works.html">How it Works</a>
+      <a href="/restaurants.html">For Restaurants</a>
+      <a href="/organizations.html">For Organizations</a>
+      <a href="/impact.html">Impact</a>
+      <a class="hide authed" id="linkAddFood" href="/add-food.html">Post Food</a>
+      <a id="linkBrowseFood" href="/browse-food.html">Browse Food</a>
+    </nav>
+    <div class="actions" id="authArea">
+      <a class="btn ghost" id="btnSignIn" href="/signin.html">Sign In</a>
+      <a class="btn grad" id="btnGetStarted" href="/signup.html">Get Started</a>
+      <button class="btn solid hide authed" id="btnLogout">Logout</button>
+    </div>
+    <button class="menu" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<section class="container pad">
+  <h1>How It Works</h1>
+  <ol class="steps">
+    <li>Create an account and verify via OTP.</li>
+    <li>Restaurants post surplus food with pickup window and location.</li>
+    <li>Organizations browse and coordinate pickup.</li>
+    <li>Track the impact you make.</li>
+  </ol>
+</section>
+
+<footer class="footer">
+  <div class="container foot-inner">
+    <div>© <span id="year"></span> FoodRescue • Every meal saved counts.</div>
+    <nav>
+      <a href="/how-it-works.html">How it Works</a>
+      <a href="/restaurants.html">Restaurants</a>
+      <a href="/organizations.html">Organizations</a>
+      <a href="/impact.html">Impact</a>
+    </nav>
+  </div>
+</footer>
+</div>
+</body>
+</html>

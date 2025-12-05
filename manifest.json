@@ -1,0 +1,57 @@
+{
+  "name": "FoodRescue",
+  "short_name": "FoodRescue",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "description": "Connect restaurants with surplus food to organizations that can distribute it to those in need.",
+  "icons": [
+    {
+      "src": "/assets/images/food-hero.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/assets/images/food-hero.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Browse Food",
+      "url": "/browse-food.html",
+      "icons": [
+        {
+          "src": "/assets/images/food-hero.jpg",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "My Dashboard",
+      "url": "/dashboard.html",
+      "icons": [
+        {
+          "src": "/assets/images/food-hero.jpg",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/assets/images/food-hero.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide"
+    },
+    {
+      "src": "/assets/images/food-hero.jpg",
+      "sizes": "720x1280",
+      "type": "image/jpeg",
+      "form_factor": "narrow"
+    }
+  ]
+}

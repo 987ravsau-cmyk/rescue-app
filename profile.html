@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Profile · FoodRescue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <script src="/assets/js/debug.js"></script>
+  <script src="/assets/js/auth-manager.js"></script>
+  <script src="/assets/js/app.js"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #fffbeb 0%, #eff6ff 100%), 
+                  url('https://images.unsplash.com/photo-154337507-30808dc105a7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    
+    .edit-mode {
+      display: none;
+    }
+    
+    .view-mode {
+      display: block;
+    }
+    
+    .edit-mode.active {
+      display: block;
+    }
+    
+    .view-mode.hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="/index.html">
+      <span class="logo">🥗</span>
+      <span class="brand-name">FoodRescue</span>
+    </a>
+    <nav class="links" id="navLinks">
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">For Restaurants</a>
+      <a href="/organizations.html">For Organizations</a>
+      <a href="/impact.html">Impact</a>
+      <a class="hide authed" id="linkAddFood" href="/add-food.html">Post Food</a>
+      <a id="linkBrowseFood" href="/browse-food.html">Browse Food</a>
+    </nav>
+    <div class="actions" id="authArea">
+      <a class="btn ghost hide" id="btnSignIn" href="/signin.html">Sign In</a>
+      <a class="btn grad hide" id="btnGetStarted" href="/signup.html">Get Started</a>
+      <button class="btn solid hide authed" id="btnLogout">Logout</button>
+    </div>
+    <button class="menu" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<section class="container pad">
+  <div class="auth">
+    <h1>My Profile</h1>
+    
+    <div class="dashboard-stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Listings</div>
+        <div class="stat-value" id="totalListings">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Claimed Listings</div>
+        <div class="stat-value" id="claimedListings">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Member Since</div>
+        <div class="stat-value" id="memberSince">-</div>
+      </div>
+    </div>
+    
+    <div class="card form view-mode" id="viewProfile">
+      <h2>Account Information</h2>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="email" name="email" disabled>
+      </div>
+      
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="name" name="name" disabled>
+      </div>
+      
+      <div class="form-group">
+        <label>Account Type</label>
+        <input type="text" id="role" name="role" disabled>
+      </div>
+      
+      <div class="form-group">
+        <label>Contact Details</label>
+        <input type="text" id="contactDetails" name="contactDetails" disabled>
+      </div>
+      
+      <div class="form-group">
+        <button id="editProfileBtn" class="btn solid full-width">Edit Profile</button>
+      </div>
+    </div>
+    
+    <div class="card form edit-mode" id="editProfile">
+      <h2>Edit Profile</h2>
+      <form id="profileForm">
+        <div class="form-group">
+          <label for="editName">Full Name</label>
+          <input type="text" id="editName" name="name" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="editContactDetails">Contact Details</label>
+          <input type="text" id="editContactDetails" name="contact_details">
+        </div>
+        
+        <div class="form-group">
+          <button type="button" id="cancelEditBtn" class="btn ghost full-width">Cancel</button>
+          <button type="submit" class="btn grad full-width">Save Changes</button>
+        </div>
+      </form>
+    </div>
+    
+    <div class="card info" id="restaurantDashboard" style="display: none;">
+      <h2>Restaurant Dashboard</h2>
+      <p>Manage your food listings and view claims.</p>
+      <div class="row" style="gap: 1rem; margin-top: 1rem;">
+        <a href="/add-food.html" class="btn grad">Post New Food</a>
+        <a href="/my-food.html" class="btn solid">View My Listings</a>
+      </div>
+    </div>
+    
+    <div class="card info" id="organizationDashboard" style="display: none;">
+      <h2>Organization Dashboard</h2>
+      <p>Browse available food and manage your claims.</p>
+      <div class="row" style="gap: 1rem; margin-top: 1rem;">
+        <a href="/browse-food.html" class="btn grad">Browse Food</a>
+        <a href="/favorites.html" class="btn solid">My Favorites</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const token = localStorage.getItem('FR_TOKEN');
+  if (!token) {
+    window.location.href = '/signin.html';
+    return;
+  }
+  
+  // Load user profile
+  await loadProfile(token);
+  
+  // Set up event listeners
+  document.getElementById('editProfileBtn').addEventListener('click', () => {
+    toggleEditMode(true);
+  });
+  
+  document.getElementById('cancelEditBtn').addEventListener('click', () => {
+    toggleEditMode(false);
+  });
+  
+  document.getElementById('profileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await updateProfile(token);
+  });
+});
+
+async function loadProfile(token) {
+  try {
+    const response = await fetch('/api/auth/profile', {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    
+    const data = await response.json();
+    if (data.ok && data.user) {
+      // Fill view mode fields
+      document.getElementById('email').value = data.user.email;
+      document.getElementById('name').value = data.user.name || '';
+      document.getElementById('role').value = data.user.role || '';
+      document.getElementById('contactDetails').value = data.user.contact_details || '';
+      
+      // Fill edit mode fields
+      document.getElementById('editName').value = data.user.name || '';
+      document.getElementById('editContactDetails').value = data.user.contact_details || '';
+      
+      // Show role-specific dashboard
+      if (data.user.role === 'restaurant') {
+        document.getElementById('restaurantDashboard').style.display = 'block';
+      } else if (data.user.role === 'organization') {
+        document.getElementById('organizationDashboard').style.display = 'block';
+      }
+      
+      // Set member since date
+      const createdAt = new Date(); // In a real app, this would come from the user data
+      document.getElementById('memberSince').textContent = createdAt.getFullYear();
+    }
+  } catch (error) {
+    console.error('Failed to load profile:', error);
+    new ui.Notification('Failed to load profile', 'error').show();
+  }
+}
+
+function toggleEditMode(editMode) {
+  document.getElementById('viewProfile').classList.toggle('hidden', editMode);
+  document.getElementById('editProfile').classList.toggle('active', editMode);
+}
+
+async function updateProfile(token) {
+  const name = document.getElementById('editName').value.trim();
+  const contactDetails = document.getElementById('editContactDetails').value.trim();
+  
+  try {
+    const response = await fetch('/api/auth/profile', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        name: name,
+        contact_details: contactDetails
+      })
+    });
+    
+    const data = await response.json();
+    
+    if (response.ok && data.ok) {
+      // Update the auth manager with new user data
+      if (typeof authManager !== 'undefined') {
+        authManager.updateUser(data.user);
+        // Update the access token if provided
+        if (data.accessToken) {
+          authManager.setAccessToken(data.accessToken);
+          // Update in localStorage as well
+          localStorage.setItem('FR_TOKEN', data.accessToken);
+        }
+      }
+      
+      // Update view mode fields
+      document.getElementById('name').value = data.user.name || '';
+      document.getElementById('contactDetails').value = data.user.contact_details || '';
+      
+      // Switch back to view mode
+      toggleEditMode(false);
+      
+      new ui.Notification('Profile updated successfully!', 'success').show();
+    } else {
+      new ui.Notification('Failed to update profile: ' + (data.error || 'Unknown error'), 'error').show();
+    }
+  } catch (error) {
+    console.error('Failed to update profile:', error);
+    new ui.Notification('Failed to update profile: ' + error.message, 'error').show();
+  }
+}
+</script>
+
+<footer class="footer">
+  <div class="container foot-inner">
+    <div>© <span id="year"></span> FoodRescue • Every meal saved counts.</div>
+    <nav>
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">Restaurants</a>
+      <a href="/organizations.html">Organizations</a>
+      <a href="/impact.html">Impact</a>
+    </nav>
+  </div>
+</footer>
+</div>
+</body>
+</html>

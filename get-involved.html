@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Get Involved · FoodRescue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/styles.css?v=1.3" />
+  <script src="/assets/js/debug.js"></script>
+  <script src="/assets/js/auth-manager.js"></script>
+  <script src="/assets/js/app.js"></script>
+  <style>
+    .hero-section {
+      background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+      color: white;
+      padding: 4rem 0;
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    
+    .hero-content h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+    
+    .hero-content p {
+      font-size: 1.25rem;
+      max-width: 700px;
+      margin: 0 auto 2rem;
+      opacity: 0.9;
+    }
+    
+    .stats-banner {
+      background-color: #f8fafc;
+      padding: 2rem 0;
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    
+    .stats-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    
+    .stat-item {
+      text-align: center;
+      padding: 1rem;
+    }
+    
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #2563eb;
+      margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+      font-size: 1.1rem;
+      color: #64748b;
+    }
+    
+    .section-title {
+      text-align: center;
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 3rem;
+      color: #1e293b;
+    }
+    
+    .volunteer-section {
+      padding: 4rem 0;
+    }
+    
+    .volunteer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+    
+    .volunteer-card {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      text-align: center;
+    }
+    
+    .volunteer-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .volunteer-icon {
+      font-size: 3rem;
+      margin-bottom: 1.5rem;
+      color: #2563eb;
+    }
+    
+    .volunteer-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      color: #1e293b;
+    }
+    
+    .volunteer-card p {
+      color: #64748b;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+    
+    .events-section {
+      padding: 4rem 0;
+      background-color: #f1f5f9;
+    }
+    
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+    
+    .event-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .event-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .event-date {
+      background: #2563eb;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+    
+    .event-date .day {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    
+    .event-date .month {
+      font-size: 1rem;
+      text-transform: uppercase;
+    }
+    
+    .event-content {
+      padding: 1.5rem;
+    }
+    
+    .event-content h3 {
+      margin-bottom: 0.5rem;
+      color: #1e293b;
+    }
+    
+    .event-content p {
+      color: #64748b;
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+    
+    .event-meta {
+      display: flex;
+      justify-content: space-between;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+    
+    .map-section {
+      padding: 4rem 0;
+    }
+    
+    .map-container {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      height: 500px;
+    }
+    
+    .map-placeholder {
+      width: 100%;
+      height: 100%;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      color: #94a3b8;
+    }
+    
+    .map-placeholder i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+    
+    .cta-section {
+      padding: 4rem 0;
+      background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+      color: white;
+      text-align: center;
+    }
+    
+    .cta-content {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    
+    .cta-content h2 {
+      font-size: 2.5rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .cta-content p {
+      font-size: 1.25rem;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+      line-height: 1.6;
+    }
+    
+    .btn.light {
+      background: white;
+      color: #2563eb;
+      border: none;
+    }
+    
+    .btn.light:hover {
+      background: #f1f5f9;
+    }
+    
+    @media (max-width: 768px) {
+      .hero-content h1 {
+        font-size: 2rem;
+      }
+      
+      .hero-content p {
+        font-size: 1rem;
+      }
+      
+      .section-title {
+        font-size: 2rem;
+      }
+      
+      .stats-content {
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+
+<header class="header">
+  <div class="container head-inner">
+    <a class="brand" href="/index.html">
+      <span class="logo">🥗</span>
+      <span class="brand-name">FoodRescue</span>
+    </a>
+    <nav class="nav">
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">For Restaurants</a>
+      <a href="/organizations.html">For Organizations</a>
+      <a href="/impact.html">Impact</a>
+      <a href="/forum.html">Community</a>
+      <a href="/get-involved.html" class="active">Get Involved</a>
+    </nav>
+    <div class="actions" id="authArea">
+      <a class="btn ghost hide" id="btnSignIn" href="/signin.html">Sign In</a>
+      <a class="btn grad hide" id="btnGetStarted" href="/signup.html">Get Started</a>
+      <button class="btn solid hide authed" id="btnLogout">Logout</button>
+    </div>
+    <button class="menu" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="hero-content">
+      <h1>Get Involved</h1>
+      <p>Join our community of volunteers, partners, and advocates working together to reduce food waste and fight hunger in our communities.</p>
+      <div class="hero-buttons">
+        <a href="#volunteer" class="btn solid light">Become a Volunteer</a>
+        <a href="#events" class="btn ghost light">Upcoming Events</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Banner -->
+<section class="stats-banner">
+  <div class="stats-content">
+    <div class="stat-item">
+      <div class="stat-number">100+</div>
+      <div class="stat-label">Volunteers Making a Difference</div>
+    </div>
+  </div>
+</section>
+
+<!-- Volunteer Opportunities -->
+<section class="volunteer-section" id="volunteer">
+  <div class="container">
+    <h2 class="section-title">Make an Impact as a Volunteer</h2>
+    <div class="volunteer-grid">
+      <div class="volunteer-card">
+        <div class="volunteer-icon">
+          <i class="fas fa-hands-helping"></i>
+        </div>
+        <h3>Food Rescue Driver</h3>
+        <p>Help transport rescued food from restaurants to community organizations using your vehicle.</p>
+        <a href="/signup.html" class="btn solid">Sign Up Now</a>
+      </div>
+      
+      <div class="volunteer-card">
+        <div class="volunteer-icon">
+          <i class="fas fa-utensils"></i>
+        </div>
+        <h3>Food Sorter</h3>
+        <p>Assist organizations in sorting and preparing rescued food for distribution.</p>
+        <a href="/signup.html" class="btn solid">Sign Up Now</a>
+      </div>
+      
+      <div class="volunteer-card">
+        <div class="volunteer-icon">
+          <i class="fas fa-users"></i>
+        </div>
+        <h3>Community Outreach</h3>
+        <p>Help spread awareness about FoodRescue and recruit new restaurants and organizations.</p>
+        <a href="/signup.html" class="btn solid">Sign Up Now</a>
+      </div>
+    </div>
+    
+    <div class="center">
+      <a href="/signup.html" class="btn grad">Become a Volunteer Today</a>
+    </div>
+  </div>
+</section>
+
+<!-- Upcoming Events -->
+<section class="events-section" id="events">
+  <div class="container">
+    <h2 class="section-title">Upcoming Events</h2>
+    <div class="events-grid">
+      <div class="event-card">
+        <div class="event-date">
+          <div class="day">15</div>
+          <div class="month">Dec</div>
+        </div>
+        <div class="event-content">
+          <h3>Community Cleanup & Food Drive</h3>
+          <p>Join us for a neighborhood cleanup followed by collecting non-perishable food items for local families.</p>
+          <div class="event-meta">
+            <span><i class="fas fa-clock"></i> 9:00 AM - 2:00 PM</span>
+            <span><i class="fas fa-map-marker-alt"></i> Downtown Park</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="event-card">
+        <div class="event-date">
+          <div class="day">22</div>
+          <div class="month">Dec</div>
+        </div>
+        <div class="event-content">
+          <h3>Volunteer Training Workshop</h3>
+          <p>Learn best practices for food handling, safety protocols, and effective community engagement.</p>
+          <div class="event-meta">
+            <span><i class="fas fa-clock"></i> 6:00 PM - 8:00 PM</span>
+            <span><i class="fas fa-map-marker-alt"></i> Community Center</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="event-card">
+        <div class="event-date">
+          <div class="day">28</div>
+          <div class="month">Dec</div>
+        </div>
+        <div class="event-content">
+          <h3>Holiday Food Distribution</h3>
+          <p>Help distribute holiday meal packages to families in need during the festive season.</p>
+          <div class="event-meta">
+            <span><i class="fas fa-clock"></i> 10:00 AM - 4:00 PM</span>
+            <span><i class="fas fa-map-marker-alt"></i> Various Locations</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Recent Rescues Map -->
+<section class="map-section">
+  <div class="container">
+    <h2 class="section-title">Recent Rescues Map</h2>
+    <div class="map-container">
+      <div class="map-placeholder">
+        <i class="fas fa-map-marked-alt"></i>
+        <p>Google Map Embed Would Appear Here</p>
+        <p>(Interactive map showing recent food rescues in the community)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-content">
+      <h2>Ready to Make a Difference?</h2>
+      <p>Join hundreds of volunteers who are already making an impact in their communities by rescuing food and fighting hunger.</p>
+      <div class="hero-buttons">
+        <a href="/signup.html" class="btn solid light">Get Started Today</a>
+        <a href="/about-us.html" class="btn ghost light">Learn More</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container foot-inner">
+    <div>© <span id="year"></span> FoodRescue • Every meal saved counts.</div>
+    <nav>
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">Restaurants</a>
+      <a href="/organizations.html">Organizations</a>
+      <a href="/impact.html">Impact</a>
+      <a href="/forum.html">Community</a>
+      <a href="/get-involved.html">Get Involved</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Set current year
+  document.getElementById('year').textContent = new Date().getFullYear();
+  
+  // Smooth scrolling for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }
+    });
+  });
+});
+</script>
+
+</div>
+</body>
+</html>

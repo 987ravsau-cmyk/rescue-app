@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Image Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Image Display Test</h1>
+    
+    <div class="test-section">
+        <h2>User Provided Image (from homepage)</h2>
+        <img src="/assets/images/user-image.jpg" alt="User provided image">
+        <p id="unsplash-result">Testing...</p>
+    </div>
+    
+    <div class="test-section">
+        <h2>Local Placeholder Image</h2>
+        <img src="/assets/images/placeholder.svg" alt="Placeholder image">
+        <p id="placeholder-result">Testing...</p>
+    </div>
+    
+    <div class="test-section">
+        <h2>Local JPG Image</h2>
+        <img src="/assets/images/hero-image.jpg" alt="Hero image">
+        <p id="hero-result">Testing...</p>
+    </div>
+    
+    <script>
+        // Test user provided image
+        const unsplashImg = new Image();
+        unsplashImg.onload = function() {
+            document.getElementById('unsplash-result').innerHTML = '✅ User provided image loaded successfully';
+            document.getElementById('unsplash-result').style.color = 'green';
+        };
+        unsplashImg.onerror = function() {
+            document.getElementById('unsplash-result').innerHTML = '❌ User provided image failed to load';
+            document.getElementById('unsplash-result').style.color = 'red';
+        };
+        unsplashImg.src = '/assets/images/user-image.jpg';
+        
+        // Test placeholder image
+        const placeholderImg = new Image();
+        placeholderImg.onload = function() {
+            document.getElementById('placeholder-result').innerHTML = '✅ Placeholder image loaded successfully';
+            document.getElementById('placeholder-result').style.color = 'green';
+        };
+        placeholderImg.onerror = function() {
+            document.getElementById('placeholder-result').innerHTML = '❌ Placeholder image failed to load';
+            document.getElementById('placeholder-result').style.color = 'red';
+        };
+        placeholderImg.src = '/assets/images/placeholder.svg';
+        
+        // Test hero image
+        const heroImg = new Image();
+        heroImg.onload = function() {
+            document.getElementById('hero-result').innerHTML = '✅ Hero image loaded successfully';
+            document.getElementById('hero-result').style.color = 'green';
+        };
+        heroImg.onerror = function() {
+            document.getElementById('hero-result').innerHTML = '❌ Hero image failed to load';
+            document.getElementById('hero-result').style.color = 'red';
+        };
+        heroImg.src = '/assets/images/hero-image.jpg';
+    </script>
+</body>
+</html>

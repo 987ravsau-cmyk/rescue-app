@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign In · FoodRescue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <script src="/assets/js/debug.js"></script>
+  <script src="/assets/js/auth-manager.js"></script>
+  <script src="/assets/js/app.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #fffbeb 0%, #eff6ff 100%), 
+                  url('https://images.unsplash.com/photo-154337507-30808dc105a7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="/index.html">
+      <span class="logo">🥗</span>
+      <span class="brand-name">FoodRescue</span>
+    </a>
+    <nav class="links" id="navLinks">
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">For Restaurants</a>
+      <a href="/organizations.html">For Organizations</a>
+      <a href="/impact.html">Impact</a>
+      <a class="hide authed" id="linkAddFood" href="/add-food.html">Post Food</a>
+      <a id="linkBrowseFood" href="/browse-food.html">Browse Food</a>
+    </nav>
+    <div class="actions" id="authArea">
+      <a class="btn ghost hide" id="btnSignIn" href="/signin.html">Sign In</a>
+      <a class="btn grad hide" id="btnGetStarted" href="/signup.html">Get Started</a>
+      <button class="btn solid hide authed" id="btnLogout">Logout</button>
+    </div>
+    <button class="menu" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<section class="container pad">
+  <div class="auth">
+    <h1>Sign In to FoodRescue</h1>
+    
+    <!-- Traditional Login Form -->
+    <div class="card">
+      <h2>Login with Email & Password</h2>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Your password" required />
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn solid full-width">Login</button>
+        </div>
+      </form>
+    </div>
+    
+    <div class="card center">
+      <p>Don't have an account? <a href="/signup.html">Create one</a></p>
+    </div>
+  </div>
+</section>
+
+<script src="/assets/js/auth.js"></script>
+
+<footer class="footer">
+  <div class="container foot-inner">
+    <div>© <span id="year"></span> FoodRescue • Every meal saved counts.</div>
+    <nav>
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">Restaurants</a>
+      <a href="/organizations.html">Organizations</a>
+      <a href="/impact.html">Impact</a>
+    </nav>
+  </div>
+</footer>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('loginForm');
+  const emailInput = document.getElementById('loginEmail');
+  const passwordInput = document.getElementById('loginPassword');
+  const submitButton = form.querySelector('button[type="submit"]');
+  
+  // Real-time validation
+  emailInput.addEventListener('blur', () => {
+    if (emailInput.value.trim()) {
+      // Use a simple validation without ui reference
+      if (!emailInput.value.includes('@') || !emailInput.value.includes('.')) {
+        emailInput.classList.add('error');
+      } else {
+        emailInput.classList.remove('error');
+      }
+    } else {
+      emailInput.classList.add('error');
+    }
+  });
+  
+  emailInput.addEventListener('input', () => {
+    if (emailInput.value.trim().length > 0) {
+      emailInput.classList.remove('error');
+    }
+  });
+  
+  passwordInput.addEventListener('blur', () => {
+    if (passwordInput.value.trim()) {
+      if (passwordInput.value.length < 6) {
+        passwordInput.classList.add('error');
+      } else {
+        passwordInput.classList.remove('error');
+      }
+    } else {
+      passwordInput.classList.add('error');
+    }
+  });
+  
+  passwordInput.addEventListener('input', () => {
+    if (passwordInput.value.length > 0) {
+      passwordInput.classList.remove('error');
+    }
+  });
+  
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    // Validate all fields
+    let isValid = true;
+    
+    if (!emailInput.value.trim() || !emailInput.value.includes('@') || !emailInput.value.includes('.')) {
+      emailInput.classList.add('error');
+      isValid = false;
+    }
+    
+    if (!passwordInput.value.trim() || passwordInput.value.length < 6) {
+      passwordInput.classList.add('error');
+      isValid = false;
+    }
+    
+    if (!isValid) {
+      return;
+    }
+    
+    // Disable submit button and show loading
+    submitButton.disabled = true;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing In...';
+    
+    try {
+      // Use authManager for signin
+      const result = await authManager.supabaseSignIn(
+        emailInput.value.trim().toLowerCase(),
+        passwordInput.value
+      );
+      
+      if (result.success) {
+        // Show success message
+        new ui.Notification('Login successful! Redirecting...', 'success').show();
+        
+        // Redirect based on user role
+        authManager.redirectToDashboard();
+      } else {
+        new Notification(result.error || 'Invalid credentials', 'error').show();
+        submitButton.disabled = false;
+        submitButton.innerHTML = 'Login';
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      new Notification('Network error. Please try again.', 'error').show();
+      submitButton.disabled = false;
+      submitButton.innerHTML = 'Login';
+    }
+  });
+});
+</script>
+</body>
+</html>

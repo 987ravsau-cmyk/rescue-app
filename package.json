@@ -1,0 +1,73 @@
+{
+  "name": "foodrescue-full",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "api/index.js",
+  "scripts": {
+    "dev": "set NODE_ENV=development&&nodemon src/server.js",
+    "start": "node src/server.js",
+    "vercel-dev": "vercel dev",
+    "tunnel": "node start-with-tunnel.js",
+    "tunnel:cloudflare": "node start-with-cloudflare.js",
+    "tunnel:setup": "echo See TUNNEL-SETUP-GUIDE.md for detailed instructions",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
+    "test:coverage": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
+    "test:db": "node test-db.js",
+    "test:email": "node test-email.js",
+    "test:mailtrap": "node test-mailtrap.js",
+    "test:schema": "node test-supabase-schema.js"
+  },
+  "dependencies": {
+    "@emailjs/nodejs": "^5.0.2",
+    "@supabase/supabase-js": "^2.83.0",
+    "bcryptjs": "^2.4.3",
+    "cloudflared": "^0.5.3",
+    "compression": "^1.7.4",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^8.1.0",
+    "express-validator": "^7.2.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "localtunnel": "^2.0.2",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "ngrok": "^5.0.0-beta.2",
+    "node-fetch": "^3.3.2",
+    "nodemailer": "^7.0.10",
+    "pg": "^8.12.0",
+    "sanitize-html": "^2.17.0",
+    "socket.io": "^4.8.1",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.0",
+    "twilio": "^5.10.4",
+    "uuid": "^13.0.0",
+    "validator": "^13.15.1"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.0",
+    "playwright": "^1.57.0",
+    "supertest": "^6.3.3"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "routes/**/*.js"
+    ],
+    "testMatch": [
+      "**/__tests__/**/*.js"
+    ],
+    "setupFilesAfterEnv": [
+      "<rootDir>/jest.setup.js"
+    ],
+    "transform": {}
+  },
+  "description": "One deploy (Render): Frontend + Backend. - Public site served from /public - APIs under /api - OTP email via Mailtrap - Post/Browse food in PostgreSQL",
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

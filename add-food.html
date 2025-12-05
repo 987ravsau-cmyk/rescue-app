@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Post Food · FoodRescue</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/images/placeholder.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <script src="/assets/js/debug.js"></script>
+  <script src="/assets/js/auth-manager.js" type="module"></script>
+  <script src="/assets/js/app.js" type="module"></script>
+  <script src="/assets/js/ui.js" type="module"></script>
+</head>
+<body>
+<div class="page">
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="/index.html">
+      <span class="logo">🥗</span>
+      <span class="brand-name">FoodRescue</span>
+    </a>
+    <nav class="links" id="navLinks">
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">For Restaurants</a>
+      <a href="/organizations.html">For Organizations</a>
+      <a href="/impact.html">Impact</a>
+      <a class="hide authed" id="linkAddFood" href="/add-food.html">Post Food</a>
+      <a id="linkBrowseFood" href="/browse-food.html">Browse Food</a>
+    </nav>
+    <div class="actions" id="authArea">
+      <a class="btn ghost hide" id="btnSignIn" href="/signin.html">Sign In</a>
+      <a class="btn grad hide" id="btnGetStarted" href="/signup.html">Get Started</a>
+      <button class="btn solid hide authed" id="btnLogout">Logout</button>
+    </div>
+    <button class="menu" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<section class="container pad">
+  <div class="auth">
+    
+    <h1 id="pageTitle">Post Surplus Food</h1>
+    <div class="card form">
+      <form id="addFoodForm" enctype="multipart/form-data">
+        <input type="hidden" id="foodId" value="" />
+        <div class="form-group">
+          <label for="foodName">Food Name</label>
+          <input type="text" id="foodName" name="foodName" placeholder="e.g., 20 Chicken Wraps" required />
+        </div>
+        <div class="form-group">
+          <label for="foodDesc">Description</label>
+          <textarea id="foodDesc" name="foodDesc" placeholder="Ingredients / allergens / storage notes" rows="4"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="quantity">Quantity / Servings</label>
+          <input type="text" id="quantity" name="quantity" placeholder="e.g., 20 servings" required />
+        </div>
+        <div class="form-group">
+          <label for="foodLoc">Pickup Location *</label>
+          <input type="text" id="foodLoc" name="foodLoc" placeholder="Enter pickup address" required />
+        </div>
+      
+        <!-- Category and Dietary Preferences -->
+        <div class="form-row">
+          <div class="form-col">
+            <div class="form-group">
+              <label for="foodCategory">Food Category</label>
+              <select id="foodCategory" name="foodCategory">
+                <option value="">Select a category</option>
+                <option value="prepared_meals">Prepared Meals</option>
+                <option value="baked_goods">Baked Goods</option>
+                <option value="fresh_produce">Fresh Produce</option>
+                <option value="dairy">Dairy</option>
+                <option value="meat">Meat</option>
+                <option value="seafood">Seafood</option>
+                <option value="beverages">Beverages</option>
+                <option value="packaged_foods">Packaged Foods</option>
+                <option value="leftovers">Leftovers</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-col">
+            <div class="form-group">
+              <label for="foodDietary">Dietary Preferences</label>
+              <select id="foodDietary" name="foodDietary" multiple>
+                <option value="vegetarian">Vegetarian</option>
+                <option value="vegan">Vegan</option>
+                <option value="gluten_free">Gluten-Free</option>
+                <option value="dairy_free">Dairy-Free</option>
+                <option value="nut_free">Nut-Free</option>
+                <option value="kosher">Kosher</option>
+                <option value="halal">Halal</option>
+                <option value="organic">Organic</option>
+              </select>
+              <small class="muted">Hold Ctrl/Cmd to select multiple options</small>
+            </div>
+          </div>
+        </div>
+      
+        <div class="form-group">
+          <label for="contactDetails">Contact Details for Pickup</label>
+          <input type="text" id="contactDetails" name="contactDetails" placeholder="Phone number or contact person" />
+        </div>
+        <div class="form-group">
+          <label for="expiryDate">Expiration Date/Time</label>
+          <input type="datetime-local" id="expiryDate" name="expiryDate" required />
+          <small class="muted">When should this food listing expire? (Max 7 days from now)</small>
+        </div>
+        
+        <div class="form-group">
+          <label>Food Image (Optional)</label>
+          <div class="file-input-wrapper">
+            <div class="file-input-button">
+              Choose Image
+            </div>
+            <input type="file" id="foodImage" name="foodImage" accept="image/*" />
+          </div>
+          <small class="muted">Upload an image of the food (max 5MB)</small>
+          <div id="imagePreview" class="image-preview hide"></div>
+        </div>
+        
+        <div class="form-group">
+          <button type="submit" class="btn grad full-width" id="btnPostFood">Post Now</button>
+        </div>
+        <p class="muted center">Note: Posting requires OTP login as a restaurant.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+// Add image preview functionality
+document.addEventListener('DOMContentLoaded', function() {
+  const imageInput = document.getElementById('foodImage');
+  const imagePreview = document.getElementById('imagePreview');
+  
+  if (imageInput) {
+    imageInput.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          imagePreview.innerHTML = `<img src="${e.target.result}" alt="Preview" />`;
+          imagePreview.classList.remove('hide');
+        };
+        reader.readAsDataURL(file);
+      } else {
+        imagePreview.classList.add('hide');
+        imagePreview.innerHTML = '';
+      }
+    });
+  }
+  
+  // Check if we're editing an existing food item
+  const urlParams = new URLSearchParams(window.location.search);
+  const editId = urlParams.get('edit');
+  
+  if (editId) {
+    // We're editing an existing food item
+    loadFoodForEditing(editId);
+  }
+  
+  // Set default expiration time to 24 hours from now
+  const expiryDateInput = document.getElementById('expiryDate');
+  if (expiryDateInput && !editId) {
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    // Format as YYYY-MM-DDTHH:MM for datetime-local input
+    const formattedDate = tomorrow.toISOString().slice(0, 16);
+    expiryDateInput.value = formattedDate;
+  }
+});
+
+// Handle form submission when pressing Enter key in form fields
+document.getElementById('addFoodForm').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.target.tagName.match(/textarea|button/i)) {
+    e.preventDefault();
+    document.getElementById('btnPostFood').click();
+  }
+});
+</script>
+<script src="/assets/js/foods.js" type="module"></script>
+
+<footer class="footer">
+  <div class="container foot-inner">
+    <div>© <span id="year"></span> FoodRescue • Every meal saved counts.</div>
+    <nav>
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">Restaurants</a>
+      <a href="/organizations.html">Organizations</a>
+      <a href="/impact.html">Impact</a>
+    </nav>
+  </div>
+</footer>
+</div>
+</body>
+</html>

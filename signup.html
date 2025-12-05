@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Get Started · FoodRescue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <script src="/assets/js/debug.js"></script>
+  <script src="/assets/js/auth-manager.js"></script>
+  <script src="/assets/js/app.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #fffbeb 0%, #eff6ff 100%), 
+                  url('https://images.unsplash.com/photo-154337507-30808dc105a7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="/index.html">
+      <span class="logo">🥗</span>
+      <span class="brand-name">FoodRescue</span>
+    </a>
+    <nav class="links" id="navLinks">
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">For Restaurants</a>
+      <a href="/organizations.html">For Organizations</a>
+      <a href="/impact.html">Impact</a>
+      <a class="hide authed" id="linkAddFood" href="/add-food.html">Post Food</a>
+      <a id="linkBrowseFood" href="/browse-food.html">Browse Food</a>
+    </nav>
+    <div class="actions" id="authArea">
+      <a class="btn ghost hide" id="btnSignIn" href="/signin.html">Sign In</a>
+      <a class="btn grad hide" id="btnGetStarted" href="/signup.html">Get Started</a>
+      <button class="btn solid hide authed" id="btnLogout">Logout</button>
+    </div>
+    <button class="menu" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<section class="container pad">
+  <div class="auth">
+    <h1>Create Your FoodRescue Account</h1>
+    <div class="card form">
+      <form id="signupForm">
+        <div class="form-group">
+          <label for="role">Your Role</label>
+          <select id="role">
+            <option value="restaurant">Restaurant</option>
+            <option value="organization">Organization</option>
+            <option value="volunteer">Volunteer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" placeholder="e.g., Green Bowl Cafe" required />
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="signupPassword">Password</label>
+          <input type="password" id="signupPassword" placeholder="Create a password" required />
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn solid full-width">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('signupForm');
+  const nameInput = document.getElementById('name');
+  const emailInput = document.getElementById('email');
+  const passwordInput = document.getElementById('signupPassword');
+  const roleSelect = document.getElementById('role');
+  const submitButton = form.querySelector('button[type="submit"]');
+  
+  // Real-time validation
+  nameInput.addEventListener('blur', () => {
+    if (!nameInput.value.trim()) {
+      nameInput.classList.add('error');
+    } else {
+      nameInput.classList.remove('error');
+    }
+  });
+  
+  nameInput.addEventListener('input', () => {
+    if (nameInput.value.trim().length > 0) {
+      nameInput.classList.remove('error');
+    }
+  });
+  
+  emailInput.addEventListener('blur', () => {
+    if (emailInput.value.trim()) {
+      if (!emailInput.value.includes('@') || !emailInput.value.includes('.')) {
+        emailInput.classList.add('error');
+      } else {
+        emailInput.classList.remove('error');
+      }
+    } else {
+      emailInput.classList.add('error');
+    }
+  });
+  
+  emailInput.addEventListener('input', () => {
+    if (emailInput.value.trim().length > 0) {
+      emailInput.classList.remove('error');
+    }
+  });
+  
+  passwordInput.addEventListener('blur', () => {
+    if (passwordInput.value.trim()) {
+      if (passwordInput.value.length < 6) {
+        passwordInput.classList.add('error');
+      } else {
+        passwordInput.classList.remove('error');
+      }
+    } else {
+      passwordInput.classList.add('error');
+    }
+  });
+  
+  passwordInput.addEventListener('input', () => {
+    if (passwordInput.value.length > 0) {
+      passwordInput.classList.remove('error');
+    }
+  });
+  
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    // Validate all fields
+    let isValid = true;
+    
+    if (!nameInput.value.trim()) {
+      nameInput.classList.add('error');
+      isValid = false;
+    }
+    
+    if (!emailInput.value.trim() || !emailInput.value.includes('@') || !emailInput.value.includes('.')) {
+      emailInput.classList.add('error');
+      isValid = false;
+    }
+    
+    if (!passwordInput.value.trim() || passwordInput.value.length < 6) {
+      passwordInput.classList.add('error');
+      isValid = false;
+    }
+    
+    if (!isValid) {
+      return;
+    }
+    
+    // Disable submit button and show loading
+    submitButton.disabled = true;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+    
+    try {
+      // Use authManager for signup
+      const result = await authManager.supabaseSignUp(
+        emailInput.value.trim().toLowerCase(),
+        passwordInput.value,
+        nameInput.value.trim(),
+        roleSelect.value
+      );
+      
+      if (result.success) {
+        // Show success message using Notification class
+        new ui.Notification('Account created successfully! Redirecting to login...', 'success').show();
+                  
+        // Redirect to login after a short delay
+        setTimeout(() => {
+          window.location.href = '/signin.html';
+        }, 2000);
+      } else {
+        new ui.Notification(result.error || 'Failed to create account', 'error').show();
+        submitButton.disabled = false;
+        submitButton.innerHTML = 'Create Account';
+      }
+    } catch (error) {
+      console.error('Signup error:', error);
+      new ui.Notification('Network error. Please try again.', 'error').show();
+      submitButton.disabled = false;
+      submitButton.innerHTML = 'Create Account';
+    }
+  });
+});
+</script>
+
+<script src="/assets/js/auth.js"></script>
+
+<footer class="footer">
+  <div class="container foot-inner">
+    <div>© <span id="year"></span> FoodRescue • Every meal saved counts.</div>
+    <nav>
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">Restaurants</a>
+      <a href="/organizations.html">Organizations</a>
+      <a href="/impact.html">Impact</a>
+    </nav>
+  </div>
+</footer>
+</div>
+</body>
+</html>

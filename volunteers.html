@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Volunteer Dashboard · FoodRescue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="page-wrapper">
+  <header class="header">
+    <div class="container head-inner">
+      <a class="brand" href="/index.html">
+        <span class="logo">🥗</span>
+        <span class="brand-name">FoodRescue</span>
+      </a>
+      <nav class="nav">
+        <a href="/about-us.html">About Us</a>
+        <a href="/restaurants.html">For Restaurants</a>
+        <a href="/organizations.html">For Organizations</a>
+        <a href="/impact.html">Impact</a>
+      </nav>
+      <div class="auth-buttons">
+        <a href="/login.html" class="btn ghost" id="loginBtn">Login</a>
+        <a href="/signup.html" class="btn solid" id="signupBtn">Get Started</a>
+        <div class="user-menu hide" id="userMenu">
+          <button class="user-trigger" id="userTrigger">
+            <span id="userInitials">U</span>
+          </button>
+          <div class="user-dropdown hide" id="userDropdown">
+            <a href="/profile.html"><i class="fas fa-user"></i> Profile</a>
+            <a href="/dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="/messages.html"><i class="fas fa-envelope"></i> Messages</a>
+            <a href="/notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="/volunteers.html"><i class="fas fa-hands-helping"></i> Volunteer</a>
+            <hr>
+            <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero volunteer-hero">
+    <div class="container">
+      <h1>Volunteer Dashboard</h1>
+      <p>Help connect restaurants with organizations by delivering rescued food</p>
+    </div>
+  </section>
+
+  <section class="volunteer-content">
+    <div class="container">
+      <div class="volunteer-layout">
+        <!-- Profile Section -->
+        <div class="volunteer-profile-card">
+          <div class="profile-header">
+            <div class="profile-avatar">
+              <span id="volunteerInitials">V</span>
+            </div>
+            <div class="profile-info">
+              <h2 id="volunteerName">Volunteer Name</h2>
+              <p class="profile-role">Food Rescue Volunteer</p>
+              <div class="profile-stats">
+                <div class="stat">
+                  <span class="stat-number" id="totalDeliveries">0</span>
+                  <span class="stat-label">Deliveries</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-number" id="averageRating">0.0</span>
+                  <span class="stat-label">Rating</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-number" id="completedDeliveries">0</span>
+                  <span class="stat-label">Completed</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="profile-actions">
+            <button class="btn solid" id="editProfileBtn">
+              <i class="fas fa-edit"></i> Edit Profile
+            </button>
+          </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="volunteer-main">
+          <!-- Tabs -->
+          <div class="tabs">
+            <button class="tab active" data-tab="available">Available Requests</button>
+            <button class="tab" data-tab="my-deliveries">My Deliveries</button>
+            <button class="tab" data-tab="history">Delivery History</button>
+          </div>
+          
+          <!-- Tab Content -->
+          <div class="tab-content">
+            <!-- Available Requests -->
+            <div class="tab-pane active" id="available">
+              <div class="section-header">
+                <h2>Available Delivery Requests</h2>
+                <p>Find food delivery requests that match your availability</p>
+              </div>
+              
+              <div class="requests-container" id="availableRequests">
+                <div class="loading-placeholder">
+                  <i class="fas fa-spinner fa-spin"></i> Loading available requests...
+                </div>
+              </div>
+            </div>
+            
+            <!-- My Deliveries -->
+            <div class="tab-pane" id="my-deliveries">
+              <div class="section-header">
+                <h2>My Current Deliveries</h2>
+                <p>Deliveries you've accepted and are working on</p>
+              </div>
+              
+              <div class="requests-container" id="myDeliveries">
+                <div class="empty-state">
+                  <i class="fas fa-box-open"></i>
+                  <h3>No active deliveries</h3>
+                  <p>Accept a delivery request to get started</p>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Delivery History -->
+            <div class="tab-pane" id="history">
+              <div class="section-header">
+                <h2>Delivery History</h2>
+                <p>Your completed and past deliveries</p>
+              </div>
+              
+              <div class="requests-container" id="deliveryHistory">
+                <div class="empty-state">
+                  <i class="fas fa-history"></i>
+                  <h3>No delivery history</h3>
+                  <p>Complete your first delivery to see it here</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal hide" id="editProfileModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Edit Volunteer Profile</h2>
+        <button class="modal-close" id="closeEditProfileModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="editProfileForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="volunteerPhone">Phone Number</label>
+              <input type="tel" id="volunteerPhone" placeholder="Enter your phone number">
+            </div>
+            <div class="form-group">
+              <label for="vehicleType">Vehicle Type</label>
+              <select id="vehicleType">
+                <option value="">Select vehicle type</option>
+                <option value="car">Car</option>
+                <option value="van">Van</option>
+                <option value="bike">Bicycle</option>
+                <option value="motorcycle">Motorcycle</option>
+                <option value="truck">Truck</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="maxDistance">Maximum Delivery Distance (km)</label>
+            <input type="number" id="maxDistance" min="1" max="100" placeholder="Enter maximum distance">
+          </div>
+          
+          <div class="form-group">
+            <label>Availability</label>
+            <div class="availability-grid" id="availabilityGrid">
+              <!-- Availability checkboxes will be generated here -->
+            </div>
+          </div>
+          
+          <div class="form-actions">
+            <button type="button" class="btn ghost" id="cancelEditProfile">Cancel</button>
+            <button type="submit" class="btn grad">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container foot-inner">
+      <div>© <span id="year"></span> FoodRescue • Every meal saved counts.</div>
+      <nav>
+        <a href="/about-us.html">About Us</a>
+        <a href="/restaurants.html">Restaurants</a>
+        <a href="/organizations.html">Organizations</a>
+        <a href="/impact.html">Impact</a>
+      </nav>
+    </div>
+  </footer>
+</div>
+
+<script src="/assets/js/auth-manager.js"></script>
+<script src="/assets/js/app.js"></script>
+<script src="/assets/js/api-enhanced.js"></script>
+<script>
+  // Set current year
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // DOM Elements
+  const editProfileBtn = document.getElementById('editProfileBtn');
+  const editProfileModal = document.getElementById('editProfileModal');
+  const closeEditProfileModal = document.getElementById('closeEditProfileModal');
+  const cancelEditProfile = document.getElementById('cancelEditProfile');
+  const editProfileForm = document.getElementById('editProfileForm');
+  const availableRequests = document.getElementById('availableRequests');
+  const myDeliveries = document.getElementById('myDeliveries');
+  const deliveryHistory = document.getElementById('deliveryHistory');
+
+  // Initialize page
+  document.addEventListener('DOMContentLoaded', async function() {
+    // Check authentication
+    if (!authManager.isAuthenticated()) {
+      window.location.href = '/login.html';
+      return;
+    }
+    
+    // Check if user is a volunteer
+    const user = authManager.getCurrentUser();
+    if (user.role !== 'volunteer') {
+      // Redirect to dashboard or show message
+      window.location.href = '/dashboard.html';
+      return;
+    }
+    
+    // Load volunteer profile
+    await loadVolunteerProfile();
+    
+    // Load delivery requests
+    await loadDeliveryRequests();
+    
+    // Set up event listeners
+    setupEventListeners();
+    
+    // Generate availability grid
+    generateAvailabilityGrid();
+  });
+
+  // Load volunteer profile
+  async function loadVolunteerProfile() {
+    try {
+      const response = await enhancedApi.getVolunteerProfile();
+      const statsResponse = await enhancedApi.getVolunteerStats();
+      
+      if (response.profile) {
+        // Update profile info
+        document.getElementById('volunteerName').textContent = response.profile.volunteer_name || 'Volunteer';
+        document.getElementById('volunteerInitials').textContent = 
+          (response.profile.volunteer_name || 'V').charAt(0);
+        
+        // Update stats
+        if (statsResponse.stats) {
+          document.getElementById('totalDeliveries').textContent = statsResponse.stats.total_deliveries || 0;
+          document.getElementById('averageRating').textContent = 
+            parseFloat(statsResponse.stats.average_rating || 0).toFixed(1);
+          document.getElementById('completedDeliveries').textContent = 
+            statsResponse.stats.completed_deliveries || 0;
+        }
+        
+        // Pre-fill edit form
+        document.getElementById('volunteerPhone').value = response.profile.phone || '';
+        document.getElementById('vehicleType').value = response.profile.vehicle_type || '';
+        document.getElementById('maxDistance').value = response.profile.max_distance || '';
+        
+        // Set availability
+        if (response.profile.availability) {
+          setAvailability(response.profile.availability);
+        }
+      }
+    } catch (error) {
+      console.error('Error loading volunteer profile:', error);
+    }
+  }
+
+  // Load delivery requests
+  async function loadDeliveryRequests() {
+    try {
+      const response = await enhancedApi.getDeliveryRequests();
+      
+      // Filter requests by status
+      const available = response.delivery_requests.filter(req => req.status === 'pending');
+      const active = response.delivery_requests.filter(req => 
+        ['accepted', 'picked_up'].includes(req.status));
+      const history = response.delivery_requests.filter(req => 
+        ['delivered', 'cancelled'].includes(req.status));
+      
+      renderAvailableRequests(available);
+      renderMyDeliveries(active);
+      renderDeliveryHistory(history);
+    } catch (error) {
+      console.error('Error loading delivery requests:', error);
+      availableRequests.innerHTML = `
+        <div class="error-message">
+          <i class="fas fa-exclamation-circle"></i>
+          <p>Failed to load delivery requests. Please try again later.</p>
+        </div>
+      `;
+    }
+  }
+
+  // Render available requests
+  function renderAvailableRequests(requests) {
+    if (requests.length === 0) {
+      availableRequests.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-clipboard-list"></i>
+          <h3>No available requests</h3>
+          <p>Check back later for new delivery opportunities</p>
+        </div>
+      `;
+      return;
+    }
+
+    availableRequests.innerHTML = requests.map(request => `
+      <div class="request-card">
+        <div class="request-header">
+          <h3>${request.food_title}</h3>
+          <span class="request-status ${request.status}">${request.status.replace('_', ' ')}</span>
+        </div>
+        <div class="request-details">
+          <div class="detail-item">
+            <i class="fas fa-utensils"></i>
+            <div>
+              <span class="detail-label">From</span>
+              <span class="detail-value">${request.restaurant_name}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-building"></i>
+            <div>
+              <span class="detail-label">To</span>
+              <span class="detail-value">${request.organization_name}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <div>
+              <span class="detail-label">Distance</span>
+              <span class="detail-value">2.5 km</span>
+            </div>
+          </div>
+        </div>
+        <div class="request-actions">
+          <button class="btn ghost accept-btn" data-id="${request.id}">
+            <i class="fas fa-check"></i> Accept Request
+          </button>
+        </div>
+      </div>
+    `).join('');
+    
+    // Add event listeners to accept buttons
+    document.querySelectorAll('.accept-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        const requestId = e.target.closest('.accept-btn').dataset.id;
+        await acceptDeliveryRequest(requestId);
+      });
+    });
+  }
+
+  // Render my deliveries
+  function renderMyDeliveries(requests) {
+    if (requests.length === 0) {
+      myDeliveries.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-box-open"></i>
+          <h3>No active deliveries</h3>
+          <p>Accept a delivery request to get started</p>
+        </div>
+      `;
+      return;
+    }
+
+    myDeliveries.innerHTML = requests.map(request => `
+      <div class="request-card">
+        <div class="request-header">
+          <h3>${request.food_title}</h3>
+          <span class="request-status ${request.status}">${request.status.replace('_', ' ')}</span>
+        </div>
+        <div class="request-details">
+          <div class="detail-item">
+            <i class="fas fa-utensils"></i>
+            <div>
+              <span class="detail-label">From</span>
+              <span class="detail-value">${request.restaurant_name}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-building"></i>
+            <div>
+              <span class="detail-label">To</span>
+              <span class="detail-value">${request.organization_name}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-clock"></i>
+            <div>
+              <span class="detail-label">Estimated Delivery</span>
+              <span class="detail-value">${formatTime(request.estimated_delivery_time)}</span>
+            </div>
+          </div>
+        </div>
+        <div class="request-actions">
+          ${request.status === 'accepted' ? 
+            `<button class="btn solid pickup-btn" data-id="${request.id}">
+              <i class="fas fa-box"></i> Mark as Picked Up
+            </button>` : 
+            `<button class="btn grad deliver-btn" data-id="${request.id}">
+              <i class="fas fa-check-circle"></i> Mark as Delivered
+            </button>`
+          }
+        </div>
+      </div>
+    `).join('');
+    
+    // Add event listeners to action buttons
+    document.querySelectorAll('.pickup-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        const requestId = e.target.closest('.pickup-btn').dataset.id;
+        await updateDeliveryStatus(requestId, 'picked_up');
+      });
+    });
+    
+    document.querySelectorAll('.deliver-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        const requestId = e.target.closest('.deliver-btn').dataset.id;
+        await updateDeliveryStatus(requestId, 'delivered');
+      });
+    });
+  }
+
+  // Render delivery history
+  function renderDeliveryHistory(requests) {
+    if (requests.length === 0) {
+      deliveryHistory.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-history"></i>
+          <h3>No delivery history</h3>
+          <p>Complete your first delivery to see it here</p>
+        </div>
+      `;
+      return;
+    }
+
+    deliveryHistory.innerHTML = requests.map(request => `
+      <div class="request-card history-card">
+        <div class="request-header">
+          <h3>${request.food_title}</h3>
+          <span class="request-status ${request.status}">${request.status.replace('_', ' ')}</span>
+        </div>
+        <div class="request-details">
+          <div class="detail-item">
+            <i class="fas fa-utensils"></i>
+            <div>
+              <span class="detail-label">From</span>
+              <span class="detail-value">${request.restaurant_name}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-building"></i>
+            <div>
+              <span class="detail-label">To</span>
+              <span class="detail-value">${request.organization_name}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-calendar-check"></i>
+            <div>
+              <span class="detail-label">Completed</span>
+              <span class="detail-value">${formatDate(request.actual_delivery_time)}</span>
+            </div>
+          </div>
+        </div>
+        ${request.status === 'delivered' ? 
+          `<div class="request-rating">
+            <button class="btn ghost rate-btn" data-id="${request.id}">
+              <i class="fas fa-star"></i> Rate Delivery
+            </button>
+          </div>` : ''
+        }
+      </div>
+    `).join('');
+    
+    // Add event listeners to rate buttons
+    document.querySelectorAll('.rate-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const requestId = e.target.closest('.rate-btn').dataset.id;
+        showRatingModal(requestId);
+      });
+    });
+  }
+
+  // Accept delivery request
+  async function acceptDeliveryRequest(requestId) {
+    try {
+      await enhancedApi.updateDeliveryRequestStatus(requestId, { status: 'accepted' });
+      showMessage('Delivery request accepted!', 'success');
+      await loadDeliveryRequests();
+    } catch (error) {
+      console.error('Error accepting delivery request:', error);
+      showMessage('Failed to accept delivery request. Please try again.', 'error');
+    }
+  }
+
+  // Update delivery status
+  async function updateDeliveryStatus(requestId, status) {
+    try {
+      await enhancedApi.updateDeliveryRequestStatus(requestId, { status });
+      showMessage(`Delivery marked as ${status.replace('_', ' ')}!`, 'success');
+      await loadDeliveryRequests();
+    } catch (error) {
+      console.error('Error updating delivery status:', error);
+      showMessage('Failed to update delivery status. Please try again.', 'error');
+    }
+  }
+
+  // Generate availability grid
+  function generateAvailabilityGrid() {
+    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const times = ['Morning', 'Afternoon', 'Evening'];
+    
+    const grid = document.getElementById('availabilityGrid');
+    grid.innerHTML = '';
+    
+    days.forEach(day => {
+      const dayContainer = document.createElement('div');
+      dayContainer.className = 'availability-day';
+      dayContainer.innerHTML = `<h4>${day}</h4>`;
+      
+      const timeContainer = document.createElement('div');
+      timeContainer.className = 'time-slots';
+      
+      times.forEach(time => {
+        const slot = document.createElement('label');
+        slot.className = 'time-slot';
+        slot.innerHTML = `
+          <input type="checkbox" name="availability[${day.toLowerCase()}][]" value="${time.toLowerCase()}">
+          <span class="checkmark">${time}</span>
+        `;
+        timeContainer.appendChild(slot);
+      });
+      
+      dayContainer.appendChild(timeContainer);
+      grid.appendChild(dayContainer);
+    });
+  }
+
+  // Set availability from profile data
+  function setAvailability(availability) {
+    // Clear all checkboxes first
+    document.querySelectorAll('#availabilityGrid input[type="checkbox"]').forEach(checkbox => {
+      checkbox.checked = false;
+    });
+    
+    // Set checked values
+    Object.keys(availability).forEach(day => {
+      const times = availability[day];
+      if (Array.isArray(times)) {
+        times.forEach(time => {
+          const checkbox = document.querySelector(`input[name="availability[${day}][]"][value="${time}"]`);
+          if (checkbox) {
+            checkbox.checked = true;
+          }
+        });
+      }
+    });
+  }
+
+  // Set up event listeners
+  function setupEventListeners() {
+    // Edit profile button
+    editProfileBtn.addEventListener('click', () => {
+      editProfileModal.classList.remove('hide');
+    });
+
+    // Close modal buttons
+    closeEditProfileModal.addEventListener('click', () => {
+      editProfileModal.classList.add('hide');
+    });
+
+    cancelEditProfile.addEventListener('click', () => {
+      editProfileModal.classList.add('hide');
+    });
+
+    // Close modal when clicking outside
+    editProfileModal.addEventListener('click', (e) => {
+      if (e.target === editProfileModal) {
+        editProfileModal.classList.add('hide');
+      }
+    });
+
+    // Edit profile form submission
+    editProfileForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      // Get form data
+      const phone = document.getElementById('volunteerPhone').value;
+      const vehicleType = document.getElementById('vehicleType').value;
+      const maxDistance = document.getElementById('maxDistance').value;
+      
+      // Get availability data
+      const availability = {};
+      document.querySelectorAll('#availabilityGrid .availability-day').forEach((dayContainer, index) => {
+        const dayName = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'][index];
+        const selectedTimes = [];
+        
+        dayContainer.querySelectorAll('input[type="checkbox"]:checked').forEach(checkbox => {
+          selectedTimes.push(checkbox.value);
+        });
+        
+        if (selectedTimes.length > 0) {
+          availability[dayName] = selectedTimes;
+        }
+      });
+      
+      try {
+        const response = await enhancedApi.updateVolunteerProfile({
+          phone,
+          vehicle_type: vehicleType,
+          max_distance: maxDistance ? parseInt(maxDistance) : null,
+          availability
+        });
+        
+        console.log('Profile updated:', response);
+        
+        // Close modal
+        editProfileModal.classList.add('hide');
+        
+        // Show success message
+        showMessage('Profile updated successfully!', 'success');
+        
+        // Reload profile
+        await loadVolunteerProfile();
+      } catch (error) {
+        console.error('Error updating profile:', error);
+        showMessage('Failed to update profile. Please try again.', 'error');
+      }
+    });
+
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        // Remove active class from all tabs and panes
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        
+        // Add active class to clicked tab
+        tab.classList.add('active');
+        
+        // Show corresponding pane
+        const tabName = tab.dataset.tab;
+        document.getElementById(tabName).classList.add('active');
+      });
+    });
+  }
+
+  // Format time
+  function formatTime(dateString) {
+    if (!dateString) return 'N/A';
+    return new Date(dateString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  // Format date
+  function formatDate(dateString) {
+    if (!dateString) return 'N/A';
+    return new Date(dateString).toLocaleDateString();
+  }
+
+  // Show rating modal
+  function showRatingModal(requestId) {
+    // Create rating modal
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.innerHTML = `
+      <div class="modal-content rating-modal">
+        <div class="modal-header">
+          <h2>Rate This Delivery</h2>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="rating-stars">
+            <input type="radio" id="star5" name="rating" value="5" />
+            <label for="star5" title="5 stars">★</label>
+            <input type="radio" id="star4" name="rating" value="4" />
+            <label for="star4" title="4 stars">★</label>
+            <input type="radio" id="star3" name="rating" value="3" />
+            <label for="star3" title="3 stars">★</label>
+            <input type="radio" id="star2" name="rating" value="2" />
+            <label for="star2" title="2 stars">★</label>
+            <input type="radio" id="star1" name="rating" value="1" />
+            <label for="star1" title="1 star">★</label>
+          </div>
+          <div class="form-group">
+            <label for="reviewComment">Comments (Optional)</label>
+            <textarea id="reviewComment" rows="3" placeholder="Share your experience..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn ghost cancel-rating">Cancel</button>
+            <button type="button" class="btn grad submit-rating" data-id="${requestId}">Submit Rating</button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    // Add to body
+    document.body.appendChild(modal);
+    
+    // Show modal
+    modal.classList.remove('hide');
+    
+    // Add event listeners
+    const closeBtn = modal.querySelector('.modal-close');
+    const cancelBtn = modal.querySelector('.cancel-rating');
+    const submitBtn = modal.querySelector('.submit-rating');
+    
+    const closeModal = () => {
+      modal.classList.add('hide');
+      setTimeout(() => modal.remove(), 300);
+    };
+    
+    closeBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+    
+    submitBtn.addEventListener('click', async () => {
+      const rating = document.querySelector('input[name="rating"]:checked');
+      const review = document.getElementById('reviewComment').value;
+      
+      if (!rating) {
+        showMessage('Please select a rating', 'error');
+        return;
+      }
+      
+      try {
+        await enhancedApi.submitVolunteerRating(requestId, {
+          rating: parseInt(rating.value),
+          review
+        });
+        
+        showMessage('Rating submitted successfully!', 'success');
+        closeModal();
+        await loadDeliveryRequests();
+      } catch (error) {
+        console.error('Error submitting rating:', error);
+        showMessage('Failed to submit rating. Please try again.', 'error');
+      }
+    });
+    
+    // Close modal when clicking outside
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+  }
+
+  // Show message
+  function showMessage(text, type) {
+    // Create message element
+    const messageEl = document.createElement('div');
+    messageEl.className = `message ${type}`;
+    messageEl.innerHTML = `
+      <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+      <span>${text}</span>
+    `;
+    
+    // Add to body
+    document.body.appendChild(messageEl);
+    
+    // Remove after 3 seconds
+    setTimeout(() => {
+      messageEl.remove();
+    }, 3000);
+  }
+</script>
+</body>
+</html>

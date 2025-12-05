@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Connect restaurants with surplus food to organizations that can distribute it to those in need.">
+  <base href="/">
+  <title>FoodRescue · Rescue Surplus Food</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/images/placeholder.svg" />
+  <meta name="theme-color" content="#2563eb">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/styles.css?v=2.0" />
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="/assets/js/debug.js"></script>
+  <script src="/assets/js/auth-manager.js"></script>
+  <script src="/assets/js/app.js"></script>
+  <script src="/assets/js/ui-enhancements.js"></script>
+  <!-- Google Maps API - Replace YOUR_API_KEY with actual key -->
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCdV759cZf5hHUXDktD7R00D6r4c19wO8s&callback=initMap" async defer></script>
+</head>
+<body>
+<div class="page-wrapper">
+  <header class="header">
+    <div class="container head-inner">
+      <a class="brand" href="/index.html">
+        <span class="logo">🥗</span>
+        <span class="brand-name">FoodRescue</span>
+      </a>
+      <nav class="nav">
+        <a href="/about-us.html">About Us</a>
+        <a href="/restaurants.html">Restaurants</a>
+        <a href="/organizations.html">Organizations</a>
+        <a href="/impact.html">Impact</a>
+        <a href="/forum.html">Community</a>
+        <a href="/get-involved.html">Get Involved</a>
+        <a class="hide authed" id="linkDashboard" href="/dashboard.html">Dashboard</a>
+        <div class="social-icons">
+          <a href="https://linkedin.com" class="social-icon" aria-label="LinkedIn">
+            <i class="fab fa-linkedin-in"></i>
+          </a>
+          <a href="https://github.com" class="social-icon" aria-label="GitHub">
+            <i class="fab fa-github"></i>
+          </a>
+          <a href="mailto:info@foodrescue.ca" class="social-icon" aria-label="Email">
+            <i class="fas fa-envelope"></i>
+          </a>
+        </div>
+      </nav>
+      <div class="actions" id="authArea">
+        <button class="dark-mode-toggle" id="darkModeToggle" aria-label="Toggle dark mode">
+          <i class="fas fa-moon"></i>
+        </button>
+        <a class="btn ghost hide" id="btnSignIn" href="/signin.html">Sign In</a>
+        <a class="btn grad hide" id="btnGetStarted" href="/signup.html">Get Started</a>
+        <button class="btn solid hide authed" id="btnLogout">Logout</button>
+      </div>
+      <button class="menu" id="menuBtn" aria-label="Menu">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-content">
+        <h1 class="hero-title">Rescue Surplus Food.<br>Feed Communities.</h1>
+        <p class="hero-subtitle">Connect restaurants with surplus food to organizations that can distribute it to those in need. Together, we can reduce food waste and fight hunger.</p>
+        <div class="hero-actions">
+          <a href="/signup.html" class="btn grad">
+            <i class="fas fa-utensils"></i>
+            Join as Restaurant
+          </a>
+          <a href="/signup.html" class="btn solid">
+            <i class="fas fa-hands-helping"></i>
+            Join as Organization
+          </a>
+        </div>
+      </div>
+      <div class="hero-image">
+        <img src="/assets/images/user-image.jpg" alt="Community food donation" onerror="this.src='/assets/images/placeholder.svg'; this.alt='Food Rescue Placeholder';">
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="container stats">
+    <div class="stat-card" role="button" tabindex="0" id="mealsRescuedCard">
+      <div class="stat-icon">
+        <i class="fas fa-utensils"></i>
+      </div>
+      <div class="stat-value" id="totalFoods">0</div>
+      <div class="stat-label">Meals Rescued</div>
+    </div>
+    <div class="stat-card" role="button" tabindex="0" id="organizationsHelpedCard">
+      <div class="stat-icon">
+        <i class="fas fa-hand-holding-heart"></i>
+      </div>
+      <div class="stat-value" id="claimedFoods">0</div>
+      <div class="stat-label">Organizations Helped</div>
+    </div>
+    <div class="stat-card" role="button" tabindex="0" id="restaurantsCard">
+      <div class="stat-icon">
+        <i class="fas fa-warehouse"></i>
+      </div>
+      <div class="stat-value" id="totalRestaurants">0</div>
+      <div class="stat-label">Restaurants</div>
+    </div>
+    <div class="stat-card" role="button" tabindex="0" id="nonProfitsCard">
+      <div class="stat-icon">
+        <i class="fas fa-users"></i>
+      </div>
+      <div class="stat-value" id="totalOrganizations">0</div>
+      <div class="stat-label">Non-Profits</div>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section class="container how-it-works">
+    <h2>How FoodRescue Works</h2>
+    <div class="steps">
+      <div class="step" role="button" tabindex="0" id="restaurantsPostStep">
+        <div class="step-number">1</div>
+        <h3>Restaurants Post</h3>
+        <p>Restaurants list surplus food items that would otherwise go to waste through our simple platform.</p>
+      </div>
+      <div class="step" role="button" tabindex="0" id="organizationsBrowseStep">
+        <div class="step-number">2</div>
+        <h3>Organizations Browse</h3>
+        <p>Non-profit organizations browse available food in real-time and claim what they need.</p>
+      </div>
+      <div class="step" role="button" tabindex="0" id="foodRescuedStep">
+        <div class="step-number">3</div>
+        <h3>Food is Rescued</h3>
+        <p>Organizations pick up the food and distribute it to communities in need, reducing waste.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features">
+    <div class="container">
+      <h2>Powerful Features for Impact</h2>
+      <div class="features-grid">
+        <div class="feature-card" role="button" tabindex="0" id="realTimeAlertsFeature">
+          <div class="feature-icon">
+            <i class="fas fa-bell"></i>
+          </div>
+          <h3>Real-time Alerts</h3>
+          <p>Get instant notifications when new food donations become available in your area.</p>
+        </div>
+
+        <div class="feature-card" role="button" tabindex="0" id="mobileFriendlyFeature">
+          <div class="feature-icon">
+            <i class="fas fa-mobile-alt"></i>
+          </div>
+          <h3>Mobile Friendly</h3>
+          <p>Access the platform from any device with our responsive design.</p>
+        </div>
+
+        <div class="feature-card" role="button" tabindex="0" id="impactTrackingFeature">
+          <div class="feature-icon">
+            <i class="fas fa-chart-bar"></i>
+          </div>
+          <h3>Impact Tracking</h3>
+          <p>Measure your contribution to reducing food waste and fighting hunger.</p>
+        </div>
+
+        <div class="feature-card" role="button" tabindex="0" id="communityForumFeature">
+          <div class="feature-icon">
+            <i class="fas fa-comments"></i>
+          </div>
+          <h3>Community Forum</h3>
+          <p>Connect with other users, share tips, and build relationships.</p>
+        </div>
+
+        <div class="feature-card" role="button" tabindex="0" id="volunteerCoordinationFeature">
+          <div class="feature-icon">
+            <i class="fas fa-hands-helping"></i>
+          </div>
+          <h3>Volunteer Coordination</h3>
+          <p>Organize and manage volunteers for food delivery and distribution.</p>
+        </div>
+
+        <div class="feature-card" role="button" tabindex="0" id="scheduledPickupsFeature">
+          <div class="feature-icon">
+            <i class="fas fa-calendar-alt"></i>
+          </div>
+          <h3>Scheduled Pickups</h3>
+          <p>Set up regular pickup schedules for consistent food donations.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Call to Action Section -->
+  <section class="cta">
+    <div class="container">
+      <h2>Join the Movement</h2>
+      <p>Be part of the solution to food waste and hunger in your community.</p>
+      <div class="cta-actions">
+        <a href="/signup.html" class="btn grad">
+          <i class="fas fa-user-plus"></i>
+          Get Started Today
+        </a>
+        <a href="/about-us.html" class="btn ghost">
+          <i class="fas fa-info-circle"></i>
+          Learn More
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Get Involved Collapsible Section -->
+  <section id="getInvolvedSection" class="get-involved-wrapper">
+    <button id="toggleInvolved" class="section-toggle professional">
+      <span class="hamburger-lines">
+        <span class="line"></span>
+        <span class="line"></span>
+        <span class="line"></span>
+      </span>
+      <span class="toggle-text">Get Involved</span>
+    </button>
+
+    <div id="involvedContent" class="involved-content professional">
+      <div class="get-involved-grid">
+        <div class="get-involved-card">
+          <div class="card-icon">
+            <i class="fas fa-hands-helping"></i>
+          </div>
+          <h3>Join 100+ Volunteers Making a Difference</h3>
+          <p>Be part of our community of dedicated volunteers working to rescue food and fight hunger.</p>
+          <a href="/get-involved.html#volunteer" class="btn solid">Become a Volunteer</a>
+        </div>
+
+        <div class="get-involved-card">
+          <div class="card-icon">
+            <i class="fas fa-calendar-alt"></i>
+          </div>
+          <h3>Upcoming Events</h3>
+          <ul class="event-list">
+            <li>Community Cleanup & Food Drive</li>
+            <li>Volunteer Training Workshop</li>
+            <li>Holiday Food Distribution</li>
+          </ul>
+          <a href="/get-involved.html#events" class="btn outline">View All Events</a>
+        </div>
+
+        <div class="get-involved-card">
+          <div class="card-icon">
+            <i class="fas fa-map-marked-alt"></i>
+          </div>
+          <h3>Recent Rescues Map</h3>
+          <p>See where food rescues are happening in your community with our interactive map.</p>
+          <div id="eventsContainer" style="display: none;"></div>
+          <a href="/get-involved.html" class="btn outline">View Full Map</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container foot-inner">
+      <div>© <span id="year"></span> FoodRescue | Powered by Humber College Project | Contact: info@foodrescue.ca</div>
+      <nav>
+        <a href="/about-us.html">About Us</a>
+        <a href="/restaurants.html">Restaurants</a>
+        <a href="/organizations.html">Organizations</a>
+        <a href="/impact.html">Impact</a>
+        <a href="/forum.html">Community</a>
+        <a href="/get-involved.html">Get Involved</a>
+        <div class="social-icons">
+          <a href="https://linkedin.com" class="social-icon" aria-label="LinkedIn">
+            <i class="fab fa-linkedin-in"></i>
+          </a>
+          <a href="https://github.com" class="social-icon" aria-label="GitHub">
+            <i class="fab fa-github"></i>
+          </a>
+          <a href="mailto:info@foodrescue.ca" class="social-icon" aria-label="Email">
+            <i class="fas fa-envelope"></i>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </footer>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  // Set current year
+  document.getElementById('year').textContent = new Date().getFullYear();
+  
+  // Load stats
+  try {
+    const response = await fetch('/api/foods/public-stats');
+    if (response.ok) {
+      const data = await response.json();
+      if (data.ok && data.stats) {
+        document.getElementById('totalFoods').textContent = data.stats.total || 0;
+        document.getElementById('claimedFoods').textContent = data.stats.claimed || 0;
+        document.getElementById('totalRestaurants').textContent = data.stats.users.restaurants || 0;
+        document.getElementById('totalOrganizations').textContent = data.stats.users.organizations || 0;
+      }
+    }
+  } catch (error) {
+    console.error('Failed to load stats:', error);
+  }
+  
+  // Add click event listeners to stat cards
+  document.getElementById('mealsRescuedCard').addEventListener('click', showMealsRescued);
+  document.getElementById('organizationsHelpedCard').addEventListener('click', showOrganizationsHelped);
+  document.getElementById('restaurantsCard').addEventListener('click', showRestaurants);
+  document.getElementById('nonProfitsCard').addEventListener('click', showNonProfits);
+  
+  // Add keyboard support for stat cards
+  document.getElementById('mealsRescuedCard').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      showMealsRescued();
+    }
+  });
+  
+  document.getElementById('organizationsHelpedCard').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      showOrganizationsHelped();
+    }
+  });
+  
+  document.getElementById('restaurantsCard').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      showRestaurants();
+    }
+  });
+  
+  document.getElementById('nonProfitsCard').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      showNonProfits();
+    }
+  });
+  
+  // Add click event listeners to how it works steps
+  document.getElementById('restaurantsPostStep').addEventListener('click', showRestaurantsPostDetails);
+  document.getElementById('organizationsBrowseStep').addEventListener('click', showOrganizationsBrowseDetails);
+  document.getElementById('foodRescuedStep').addEventListener('click', showFoodRescuedDetails);
+  
+  // Add keyboard support for how it works steps
+  document.getElementById('restaurantsPostStep').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      showRestaurantsPostDetails();
+    }
+  });
+  
+  document.getElementById('organizationsBrowseStep').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      showOrganizationsBrowseDetails();
+    }
+  });
+  
+  document.getElementById('foodRescuedStep').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      showFoodRescuedDetails();
+    }
+  });
+  
+  // Add click event listeners to feature cards
+  document.getElementById('realTimeAlertsFeature').addEventListener('click', showRealTimeAlertsDetails);
+  document.getElementById('mobileFriendlyFeature').addEventListener('click', showMobileFriendlyDetails);
+  document.getElementById('impactTrackingFeature').addEventListener('click', showImpactTrackingDetails);
+  document.getElementById('communityForumFeature').addEventListener('click', showCommunityForumDetails);
+  document.getElementById('volunteerCoordinationFeature').addEventListener('click', showVolunteerCoordinationDetails);
+  document.getElementById('scheduledPickupsFeature').addEventListener('click', showScheduledPickupsDetails);
+  
+  // Add keyboard support for feature cards
+  document.getElementById('scheduledPickupsFeature').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      showScheduledPickupsDetails();
+    }
+  });
+  
+  // Load events dynamically
+  loadEvents();
+
+  // Get Involved section toggle
+  const toggleBtn = document.getElementById("toggleInvolved");
+  const content = document.getElementById("involvedContent");
+
+  if (toggleBtn && content) {
+    toggleBtn.addEventListener("click", () => {
+      content.classList.toggle("active");
+      toggleBtn.classList.toggle("active");
+    });
+  }
+  
+  // Mobile menu toggle
+  const menuBtn = document.getElementById('menuBtn');
+  const nav = document.querySelector('.nav');
+  
+  menuBtn.addEventListener('click', () => {
+    nav.classList.toggle('show');
+  });
+  
+  // Dark mode toggle
+  const darkModeToggle = document.getElementById('darkModeToggle');
+  const currentTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  
+  if (currentTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+  }
+  
+  darkModeToggle.addEventListener('click', () => {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    
+    if (newTheme === 'dark') {
+      darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+    } else {
+      darkModeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+    }
+  });
+  
+  // Register service worker for PWA with enhanced error handling
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(registration => {
+          console.log('Service Worker registered with scope:', registration.scope);
+        })
+        .catch(registrationError => {
+          console.log('Service Worker registration failed:', registrationError);
+        });
+    });
+  }
+  
+  // Add to home screen prompt
+  let deferredPrompt;
+  
+  window.addEventListener('beforeinstallprompt', (e) => {
+    // Prevent the mini-infobar from appearing on mobile
+    e.preventDefault();
+    // Stash the event so it can be triggered later.
+    deferredPrompt = e;
+    // Update UI to notify the user they can install the PWA
+    // showInstallPromotion();
+  });
+});
+
+// Function to show meals rescued details
+async function showMealsRescued() {
+  showLoadingModal('Meals Rescued');
+  
+  try {
+    const response = await fetch('/api/foods/claimed-details');
+    if (response.ok) {
+      const data = await response.json();
+      if (data.ok && data.meals) {
+        showMealsRescuedModal(data.meals);
+      } else {
+        showErrorModal('No meals found');
+      }
+    } else {
+      showErrorModal('Failed to load meals data');
+    }
+  } catch (error) {
+    console.error('Error fetching meals data:', error);
+    showErrorModal('Network error occurred');
+  }
+}
+
+// Function to show organizations helped details
+async function showOrganizationsHelped() {
+  showLoadingModal('Organizations Helped');
+  
+  try {
+    const response = await fetch('/api/foods/organizations-helped');
+    if (response.ok) {
+      const data = await response.json();
+      if (data.ok && data.organizations) {
+        showOrganizationsHelpedModal(data.organizations);
+      } else {
+        showErrorModal('No organizations found');
+      }
+    } else {
+      showErrorModal('Failed to load organizations data');
+    }
+  } catch (error) {
+    console.error('Error fetching organizations data:', error);
+    showErrorModal('Network error occurred');
+  }
+}
+
+// Function to show restaurants details
+async function showRestaurants() {
+  showLoadingModal('Restaurants');
+  
+  try {
+    const response = await fetch('/api/foods/restaurants-details');
+    if (response.ok) {
+      const data = await response.json();
+      if (data.ok && data.restaurants) {
+        showRestaurantsModal(data.restaurants);
+      } else {
+        showErrorModal('No restaurants found');
+      }
+    } else {
+      showErrorModal('Failed to load restaurants data');
+    }
+  } catch (error) {
+    console.error('Error fetching restaurants data:', error);
+    showErrorModal('Network error occurred');
+  }
+}
+
+// Function to show non-profits details
+async function showNonProfits() {
+  showLoadingModal('Non-Profits');
+  
+  try {
+    const response = await fetch('/api/foods/non-profits-details');
+    if (response.ok) {
+      const data = await response.json();
+      if (data.ok && data.nonProfits) {
+        showNonProfitsModal(data.nonProfits);
+      } else {
+        showErrorModal('No non-profits found');
+      }
+    } else {
+      showErrorModal('Failed to load non-profits data');
+    }
+  } catch (error) {
+    console.error('Error fetching non-profits data:', error);
+    showErrorModal('Network error occurred');
+  }
+}
+
+// Functions for How It Works section
+function showRestaurantsPostDetails() {
+  const content = `
+    <div class="how-it-works-content">
+      <h3>How Restaurants Post Surplus Food</h3>
+      <div class="steps-details">
+        <div class="step-detail">
+          <h4>1. Sign Up & Create Profile</h4>
+          <p>Register your restaurant account and complete your profile with contact information and location details.</p>
+        </div>
+        <div class="step-detail">
+          <h4>2. List Surplus Food Items</h4>
+          <p>Add details about surplus food including:
+            <ul>
+              <li>Food name and description</li>
+              <li>Quantity available</li>
+              <li>Pickup location and time window</li>
+              <li>Expiration date</li>
+              <li>Dietary preferences (vegetarian, vegan, etc.)</li>
+            </ul>
+          </p>
+        </div>
+        <div class="step-detail">
+          <h4>3. Validation Rules</h4>
+          <p>Our system ensures quality posts with these validation rules:
+            <ul>
+              <li>Food items must have a title (1-200 characters)</li>
+              <li>Descriptions are optional but recommended (max 1000 characters)</li>
+              <li>Quantities should be clear (e.g., "5 portions", "2 kg")</li>
+              <li>Expiration must be within 7 days</li>
+              <li>Location details help organizations find you</li>
+            </ul>
+          </p>
+        </div>
+        <div class="step-detail">
+          <h4>4. Example Post</h4>
+          <div class="example-card">
+            <p><strong>Title:</strong> Fresh Vegetable Soup</p>
+            <p><strong>Description:</strong> Homemade vegetable soup with carrots, potatoes, and celery</p>
+            <p><strong>Quantity:</strong> 10 portions</p>
+            <p><strong>Location:</strong> 123 Main Street, Downtown</p>
+            <p><strong>Available Until:</strong> Today 6:00 PM</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  showDetailsModal('Restaurants Post', content);
+}
+
+function showOrganizationsBrowseDetails() {
+  const content = `
+    <div class="how-it-works-content">
+      <h3>How Organizations Browse & Claim Food</h3>
+      <div class="steps-details">
+        <div class="step-detail">
+          <h4>1. Browse Available Listings</h4>
+          <p>View all available food donations in real-time with filters for:
+            <ul>
+              <li>Food type and dietary preferences</li>
+              <li>Location proximity</li>
+              <li>Available time windows</li>
+              <li>Quantity needed</li>
+            </ul>
+          </p>
+        </div>
+        <div class="step-detail">
+          <h4>2. Claim Food Items</h4>
+          <p>Request food donations that match your organization's needs:
+            <ul>
+              <li>Review food details and pickup instructions</li>
+              <li>Confirm availability and quantity needed</li>
+              <li>Submit claim request with your organization details</li>
+            </ul>
+          </p>
+        </div>
+        <div class="step-detail">
+          <h4>3. Manage Requests</h4>
+          <p>Track your claims and coordinate pickups:
+            <ul>
+              <li>View confirmed claims in your dashboard</li>
+              <li>Communicate directly with restaurants</li>
+              <li>Update claim status after pickup</li>
+              <li>Provide feedback to improve the process</li>
+            </ul>
+          </p>
+        </div>
+      </div>
+    </div>
+  `;
+  showDetailsModal('Organizations Browse', content);
+}
+
+function showFoodRescuedDetails() {
+  const content = `
+    <div class="how-it-works-content">
+      <h3>How Food is Rescued & Distributed</h3>
+      <div class="steps-details">
+        <div class="step-detail">
+          <h4>1. Confirmation Process</h4>
+          <p>Once an organization claims food:
+            <ul>
+              <li>Restaurant receives notification of claim</li>
+              <li>Both parties confirm pickup details</li>
+              <li>System sends reminders before pickup time</li>
+              <li>Special instructions are shared if needed</li>
+            </ul>
+          </p>
+        </div>
+        <div class="step-detail">
+          <h4>2. Pickup Coordination</h4>
+          <p>Organizations collect food as scheduled:
+            <ul>
+              <li>Arrive at designated time and location</li>
+              <li>Verify food quality and quantity</li>
+              <li>Sign digital confirmation of pickup</li>
+              <li>Coordinate any special handling needs</li>
+            </ul>
+          </p>
+        </div>
+        <div class="step-detail">
+          <h4>3. Distribution to Community</h4>
+          <p>Food reaches those in need through:
+            <ul>
+              <li>Direct distribution at community centers</li>
+              <li>Mobile food pantries for remote areas</li>
+              <li>Partnership with local shelters and soup kitchens</li>
+              <li>Special programs for seniors and families</li>
+            </ul>
+          </p>
+        </div>
+        <div class="step-detail">
+          <h4>4. Impact Tracking</h4>
+          <p>Measure success through:
+            <ul>
+              <li>Meals rescued and distributed</li>
+              <li>Communities served</li>
+              <li>Food waste prevented</li>
+              <li>Carbon footprint reduced</li>
+            </ul>
+          </p>
+        </div>
+      </div>
+    </div>
+  `;
+  showDetailsModal('Food is Rescued', content);
+}
+
+// Functions for Features section
+function showRealTimeAlertsDetails() {
+  const content = `
+    <div class="feature-details">
+      <h3>Real-Time Alerts System</h3>
+      <p>Stay informed about new food donations in your area with our instant notification system.</p>
+      
+      <div class="feature-highlight">
+        <h4>How It Works</h4>
+        <p>Our push notification system delivers alerts directly to your device when:</p>
+        <ul>
+          <li>New food donations are posted nearby</li>
+          <li>Your claimed items are about to expire</li>
+          <li>Restaurants update pickup details</li>
+          <li>Special announcements are made</li>
+        </ul>
+      </div>
+      
+      <div class="feature-highlight">
+        <h4>Example Alert</h4>
+        <div class="alert-example">
+          <div class="alert-header">
+            <i class="fas fa-bell"></i>
+            <strong>New Food Donation Available</strong>
+          </div>
+          <div class="alert-body">
+            <p><strong>Restaurant:</strong> Downtown Bistro</p>
+            <p><strong>Food:</strong> Fresh Pasta Dishes (8 portions)</p>
+            <p><strong>Location:</strong> 456 Oak Street</p>
+            <p><strong>Available Until:</strong> Today 5:00 PM</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="feature-highlight">
+        <h4>Customize Your Preferences</h4>
+        <p>Control which notifications you receive:
+          <ul>
+            <li>Set geographic radius for alerts</li>
+            <li>Choose food categories of interest</li>
+            <li>Select preferred notification times</li>
+            <li>Enable/disable specific alert types</li>
+          </ul>
+        </p>
+      </div>
+    </div>
+  `;
+  showDetailsModal('Real-Time Alerts', content);
+}
+
+function showMobileFriendlyDetails() {
+  const content = `
+    <div class="feature-details">
+      <h3>Mobile Friendly Design</h3>
+      <p>Access FoodRescue from any device with our fully responsive design.</p>
+      
+      <div class="feature-highlight">
+        <h4>Supported Screen Sizes</h4>
+        <ul>
+          <li>Mobile Phones: 320px and up</li>
+          <li>Tablets: 768px and up</li>
+          <li>Laptops/Desktops: 1024px and up</li>
+          <li>Large Screens: 1440px and up</li>
+        </ul>
+      </div>
+      
+      <div class="feature-highlight">
+        <h4>Mobile Features</h4>
+        <ul>
+          <li>Touch-friendly navigation</li>
+          <li>One-handed operation optimized</li>
+          <li>Quick claim buttons</li>
+          <li>Camera integration for food photos</li>
+          <li>GPS location services</li>
+          <li>Offline capability for cached data</li>
+        </ul>
+      </div>
+      
+      <div class="feature-highlight">
+        <h4>Responsive Design Preview</h4>
+        <p>Our adaptive layout ensures:
+          <ul>
+            <li>Content reflows for optimal reading</li>
+            <li>Buttons sized for touch targets</li>
+            <li>Images scale appropriately</li>
+            <li>Navigation adapts to screen size</li>
+            <li>Forms optimized for mobile input</li>
+          </ul>
+        </p>
+      </div>
+    </div>
+  `;
+  showDetailsModal('Mobile Friendly', content);
+}
+
+function showImpactTrackingDetails() {
+  const content = `
+    <div class="feature-details">
+      <h3>Impact Tracking Dashboard</h3>
+      <p>Measure your contribution to reducing food waste and fighting hunger.</p>
+      
+      <div class="feature-highlight">
+        <h4>Personal Impact Metrics</h4>
+        <ul>
+          <li>Meals rescued and distributed</li>
+          <li>Food waste prevented (in pounds/kg)</li>
+          <li>Carbon footprint reduced (CO₂ equivalent)</li>
+          <li>Communities served</li>
+          <li>Partnerships facilitated</li>
+        </ul>
+      </div>
+      
+      <div class="feature-highlight">
+        <h4>Community Impact</h4>
+        <ul>
+          <li>Total meals rescued platform-wide</li>
+          <li>Restaurants participating</li>
+          <li>Organizations supported</li>
+          <li>Volunteer hours contributed</li>
+          <li>Geographic reach</li>
+        </ul>
+      </div>
+      
+      <div class="feature-highlight">
+        <h4>Reporting & Analytics</h4>
+        <p>Track progress with:
+          <ul>
+            <li>Weekly/monthly impact reports</li>
+            <li>Comparative analytics</li>
+            <li>Goal setting and achievement tracking</li>
+            <li>Certificates of contribution</li>
+            <li>Social sharing options</li>
+          </ul>
+        </p>
+      </div>
+    </div>
+  `;
+  showDetailsModal('Impact Tracking', content);
+}
+
+function showCommunityForumDetails() {
+  const content = `
+    <div class="feature-details">
+      <h3>Community Forum</h3>
+      <p>Connect with other users, share tips, and build relationships.</p>
+      
+      <div class="feature-highlight">
+        <h4>Forum Features</h4>
+        <ul>
+          <li>Discussion boards by topic</li>
+          <li>Restaurant success stories</li>
+          <li>Organization spotlights</li>
+          <li>Volunteer coordination</li>
+          <li>Best practices sharing</li>
+          <li>Q&A sections</li>
+        </ul>
+      </div>
+      
+      <div class="feature-highlight">
+        <h4>Coming Soon</h4>
+        <p>Upcoming forum enhancements:
+          <ul>
+            <li>Direct messaging between users</li>
+            <li>Event announcements and RSVP</li>
+            <li>Resource sharing library</li>
+            <li>Mentorship programs</li>
+            <li>Community challenges</li>
+          </ul>
+        </p>
+      </div>
+      
+      <div class="feature-highlight">
+        <h4>Community Guidelines</h4>
+        <p>Our forum follows these principles:
+          <ul>
+            <li>Respectful communication</li>
+            <li>Constructive feedback</li>
+            <li>Privacy protection</li>
+            <li>Inclusive participation</li>
+            <li>Moderated discussions</li>
+          </ul>
+        </p>
+      </div>
+    </div>
+  `;
+  showDetailsModal('Community Forum', content);
+}
+
+function showVolunteerCoordinationDetails() {
+  const content = `
+    <div class="feature-details">
+      <h3>Volunteer Coordination</h3>
+      <p>Organize and manage volunteers for food delivery and distribution.</p>
+      
+      <div class="feature-highlight">
+        <h4>Volunteer Workflow</h4>
+        <ul>
+          <li>Sign up as a volunteer</li>
+          <li>Set availability preferences</li>
+          <li>Receive volunteer opportunities</li>
+          <li>Coordinate with organizations</li>
+          <li>Track volunteer hours</li>
+          <li>Earn recognition badges</li>
+        </ul>
+      </div>
+      
+      <div class="feature-highlight">
+        <h4>Scheduling System</h4>
+        <p>Manage volunteer assignments:
+          <ul>
+            <li>View available shifts</li>
+            <li>Sign up for specific times</li>
+            <li>Receive schedule reminders</li>
+            <li>Update availability as needed</li>
+            <li>Coordinate with team members</li>
+          </ul>
+        </p>
+      </div>
+      
+      <div class="feature-highlight">
+        <h4>Delivery Management</h4>
+        <p>Coordinate food deliveries:
+          <ul>
+            <li>Route optimization</li>
+            <li>Real-time updates</li>
+            <li>Delivery confirmations</li>
+            <li>Special handling instructions</li>
+            <li>Feedback collection</li>
+          </ul>
+        </p>
+      </div>
+    </div>
+  `;
+  showDetailsModal('Volunteer Coordination', content);
+}
+
+function showScheduledPickupsDetails() {
+  const content = `
+    <div class="feature-details">
+      <h3>Scheduled Pickups</h3>
+      <p>Set up regular pickup schedules for consistent food donations.</p>
+      
+      <div class="feature-highlight">
+        <h4>Recurring Schedules</h4>
+        <p>Create regular pickup arrangements:
+          <ul>
+            <li>Weekly or daily pickup times</li>
+            <li>Fixed routes for regular donors</li>
+            <li>Standing orders for consistent needs</li>
+            <li>Automated reminders</li>
+            <li>Flexible adjustments</li>
+          </ul>
+        </p>
+      </div>
+      
+      <div class="feature-highlight">
+        <h4>Scheduling Interface</h4>
+        <p>Easy-to-use scheduling tools:
+          <ul>
+            <li>Calendar view for planning</li>
+            <li>Drag-and-drop scheduling</li>
+            <li>Conflict detection</li>
+            <li>Resource allocation</li>
+            <li>Team coordination</li>
+          </ul>
+        </p>
+      </div>
+      
+      <div class="feature-highlight">
+        <h4>Sample Scheduling Form</h4>
+        <div class="form-example">
+          <p><strong>Organization:</strong> City Food Bank</p>
+          <p><strong>Restaurant:</strong> Downtown Deli</p>
+          <p><strong>Frequency:</strong> Every Tuesday & Thursday</p>
+          <p><strong>Time:</strong> 5:00 PM - 6:00 PM</p>
+          <p><strong>Contact:</strong> (555) 123-4567</p>
+          <p><strong>Special Notes:</strong> Large quantities on Thursdays</p>
+        </div>
+      </div>
+    </div>
+  `;
+  showDetailsModal('Scheduled Pickups', content);
+}
+
+// Function to load events dynamically
+async function loadEvents() {
+  const eventsContainer = document.getElementById('eventsContainer');
+  
+  // If events container doesn't exist, exit early
+  if (!eventsContainer) {
+    return;
+  }
+  
+  try {
+    const response = await fetch('/api/events');
+    if (response.ok) {
+      const events = await response.json();
+      
+      if (events.length === 0) {
+        eventsContainer.innerHTML = '<div class="empty-state">No upcoming events at this time.</div>';
+        return;
+      }
+      
+      let eventsHTML = '';
+      events.forEach(event => {
+        const eventDate = new Date(event.date).toLocaleDateString();
+        eventsHTML += `
+          <div class="event-card" data-event-id="${event.id}">
+            <div class="event-date">
+              <i class="fas fa-calendar-day"></i>
+              <span>${eventDate} - ${event.time || 'All Day'}</span>
+            </div>
+            <h3 class="event-title">${event.title}</h3>
+            <p class="event-description">${event.description}</p>
+            ${event.location ? `<p class="event-location"><i class="fas fa-map-marker-alt"></i> ${event.location}</p>` : ''}
+            <div class="event-actions">
+              <button class="btn ghost register-btn" data-event-id="${event.id}">
+                <i class="fas fa-user-plus"></i> Register
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      
+      eventsContainer.innerHTML = eventsHTML;
+      
+      // Add event listeners to register buttons
+      document.querySelectorAll('.register-btn').forEach(button => {
+        button.addEventListener('click', (e) => {
+          const eventId = e.target.getAttribute('data-event-id') || e.target.parentElement.getAttribute('data-event-id');
+          showEventRegistration(eventId);
+        });
+      });
+    } else {
+      eventsContainer.innerHTML = '<div class="error">Failed to load events. Please try again later.</div>';
+    }
+  } catch (error) {
+    console.error('Error loading events:', error);
+    eventsContainer.innerHTML = '<div class="error">Network error occurred while loading events.</div>';
+  }
+}
+
+// Function to show volunteer signup modal
+function showVolunteerSignup() {
+  const content = `
+    <div class="volunteer-form">
+      <h3>Become a Volunteer</h3>
+      <p>Join our community of volunteers helping to rescue food and fight hunger.</p>
+      
+      <form id="volunteerForm">
+        <div class="form-group">
+          <label for="volunteerName">Full Name *</label>
+          <input type="text" id="volunteerName" name="name" required placeholder="Enter your full name">
+        </div>
+        
+        <div class="form-group">
+          <label for="volunteerEmail">Email Address *</label>
+          <input type="email" id="volunteerEmail" name="email" required placeholder="Enter your email">
+        </div>
+        
+        <div class="form-group">
+          <label for="volunteerPhone">Phone Number</label>
+          <input type="tel" id="volunteerPhone" name="phone" placeholder="Enter your phone number">
+        </div>
+        
+        <div class="form-group">
+          <label for="volunteerRole">Preferred Role</label>
+          <select id="volunteerRole" name="role">
+            <option value="">Select a role</option>
+            <option value="food_driver">Food Driver</option>
+            <option value="food_sorter">Food Sorter</option>
+            <option value="event_volunteer">Event Volunteer</option>
+            <option value="community_outreach">Community Outreach</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="volunteerAvailability">Availability</label>
+          <textarea id="volunteerAvailability" name="availability" placeholder="When are you available to volunteer? (e.g., weekends, evenings, specific days)"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <button type="submit" class="btn solid">Submit Application</button>
+        </div>
+      </form>
+    </div>
+  `;
+  
+  showDetailsModal('Volunteer Signup', content);
+  
+  // Add form submission handler
+  const volunteerForm = document.getElementById('volunteerForm');
+  if (volunteerForm) {
+    volunteerForm.addEventListener('submit', handleVolunteerSignup);
+  }
+}
+
+// Function to handle volunteer signup
+async function handleVolunteerSignup(e) {
+  e.preventDefault();
+  
+  const form = e.target;
+  const formData = new FormData(form);
+  const volunteerData = Object.fromEntries(formData.entries());
+  
+  // Basic validation
+  if (!volunteerData.name || !volunteerData.email) {
+    alert('Please fill in all required fields.');
+    return;
+  }
+  
+  try {
+    // Submit data to the server
+    const response = await fetch('/api/volunteers/signup', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name: volunteerData.name,
+        email: volunteerData.email,
+        phone: volunteerData.phone,
+        role: volunteerData.role,
+        availability: volunteerData.availability
+      })
+    });
+    
+    const result = await response.json();
+    
+    if (result.ok) {
+      const modalContent = document.getElementById('modalContent');
+      modalContent.innerHTML = `
+        <div class="success-message">
+          <h3>Thank You for Volunteering!</h3>
+          <p>We've received your volunteer application and will contact you soon.</p>
+          <p><strong>What to expect next:</strong></p>
+          <ul>
+            <li>Confirmation email sent to ${volunteerData.email}</li>
+            <li>Volunteer coordinator will contact you within 2 business days</li>
+            <li>Orientation session details will be provided</li>
+          </ul>
+          <button class="btn solid" onclick="document.getElementById('detailsModal').style.display='none'">Close</button>
+        </div>
+      `;
+    } else {
+      alert(`Error: ${result.error}`);
+    }
+  } catch (error) {
+    console.error('Error submitting volunteer form:', error);
+    alert('There was an error submitting your application. Please try again.');
+  }
+}
+
+// Function to show event registration modal
+function showEventRegistration(eventId) {
+  // In a real implementation, this would fetch event details and show a registration form
+  // For now, we'll show a simple registration confirmation
+  const content = `
+    <div class="event-registration">
+      <h3>Event Registration</h3>
+      <p>Thank you for your interest in this event!</p>
+      <p>You will receive a confirmation email with event details.</p>
+      <p>If you have any questions, please contact us at info@foodrescue.ca</p>
+      <button class="btn solid" onclick="document.getElementById('detailsModal').style.display='none'">Close</button>
+    </div>
+  `;
+  
+  showDetailsModal('Event Registration', content);
+}
+
+// Modal functions
+function showLoadingModal(title) {
+  const modal = document.getElementById('detailsModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalContent = document.getElementById('modalContent');
+  
+  modalTitle.textContent = title;
+  modalContent.innerHTML = '<div class="loading">Loading...</div>';
+  modal.style.display = 'block';
+}
+
+function showErrorModal(message) {
+  const modal = document.getElementById('detailsModal');
+  const modalContent = document.getElementById('modalContent');
+  
+  modalContent.innerHTML = `<div class="error">${message}</div>`;
+}
+
+function showDetailsModal(title, content) {
+  const modal = document.getElementById('detailsModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalContent = document.getElementById('modalContent');
+  
+  modalTitle.textContent = title;
+  modalContent.innerHTML = content;
+  modal.style.display = 'block';
+}
+
+function showMealsRescuedModal(meals) {
+  const modal = document.getElementById('detailsModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalContent = document.getElementById('modalContent');
+  
+  modalTitle.textContent = 'Meals Rescued';
+  
+  if (meals.length === 0) {
+    modalContent.innerHTML = '<div class="empty-state">No meals have been rescued yet.</div>';
+    return;
+  }
+  
+  let html = '<div class="meals-list">';
+  meals.forEach(meal => {
+    html += `
+      <div class="meal-item card">
+        <h3>${meal.title}</h3>
+        <p><strong>Restaurant:</strong> ${meal.restaurant_name || meal.restaurant_email}</p>
+        <p><strong>Claimed by:</strong> ${meal.organization_name || meal.claimed_by}</p>
+        <p><strong>Claimed at:</strong> ${new Date(meal.claimed_at).toLocaleString()}</p>
+        ${meal.quantity ? `<p><strong>Quantity:</strong> ${meal.quantity}</p>` : ''}
+      </div>
+    `;
+  });
+  html += '</div>';
+  
+  modalContent.innerHTML = html;
+  modal.style.display = 'block';
+}
+
+function showOrganizationsHelpedModal(organizations) {
+  const modal = document.getElementById('detailsModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalContent = document.getElementById('modalContent');
+  
+  modalTitle.textContent = 'Organizations Helped';
+  
+  if (organizations.length === 0) {
+    modalContent.innerHTML = '<div class="empty-state">No organizations have received meals yet.</div>';
+    return;
+  }
+  
+  let html = '<div class="organizations-list">';
+  organizations.forEach(org => {
+    html += `
+      <div class="organization-item card">
+        <h3>${org.name || org.email}</h3>
+        <p><strong>Meals Received:</strong> ${org.meals_received}</p>
+      </div>
+    `;
+  });
+  html += '</div>';
+  
+  modalContent.innerHTML = html;
+  modal.style.display = 'block';
+}
+
+function showRestaurantsModal(restaurants) {
+  const modal = document.getElementById('detailsModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalContent = document.getElementById('modalContent');
+  
+  modalTitle.textContent = 'Restaurants';
+  
+  if (restaurants.length === 0) {
+    modalContent.innerHTML = '<div class="empty-state">No restaurants registered yet.</div>';
+    return;
+  }
+  
+  let html = '<div class="restaurants-list">';
+  restaurants.forEach(restaurant => {
+    html += `
+      <div class="restaurant-item card">
+        <h3>${restaurant.name || restaurant.email}</h3>
+        <p><strong>Total Donations:</strong> ${restaurant.meals_donated}</p>
+      </div>
+    `;
+  });
+  html += '</div>';
+  
+  modalContent.innerHTML = html;
+  modal.style.display = 'block';
+}
+
+function showNonProfitsModal(nonProfits) {
+  const modal = document.getElementById('detailsModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalContent = document.getElementById('modalContent');
+  
+  modalTitle.textContent = 'Non-Profits';
+  
+  if (nonProfits.length === 0) {
+    modalContent.innerHTML = '<div class="empty-state">No non-profits registered yet.</div>';
+    return;
+  }
+  
+  let html = '<div class="non-profits-list">';
+  nonProfits.forEach(nonProfit => {
+    html += `
+      <div class="non-profit-item card">
+        <h3>${nonProfit.name || nonProfit.email}</h3>
+        <p><strong>Total Claims:</strong> ${nonProfit.meals_claimed}</p>
+      </div>
+    `;
+  });
+  html += '</div>';
+  
+  modalContent.innerHTML = html;
+  modal.style.display = 'block';
+}
+
+// Close modal function
+function closeModal() {
+  const modal = document.getElementById('detailsModal');
+  modal.style.display = 'none';
+}
+
+// Close modal when clicking outside of it
+window.onclick = function(event) {
+  const modal = document.getElementById('detailsModal');
+  if (event.target === modal) {
+    closeModal();
+  }
+}
+
+// Close modal with Escape key
+document.addEventListener('keydown', function(event) {
+  const modal = document.getElementById('detailsModal');
+  if (event.key === 'Escape' && modal.style.display === 'block') {
+    closeModal();
+  }
+});
+
+</script>
+
+<!-- Google Maps API -->
+<!-- <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCdV759cZf5hHUXDktD7R00D6r4c19wO8s&callback=initMap"></script> -->
+
+<!-- Modal for displaying details -->
+<div id="detailsModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle">Details</h2>
+      <span class="close" onclick="closeModal()">&times;</span>
+    </div>
+    <div class="modal-body" id="modalContent">
+      <!-- Content will be loaded here -->
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

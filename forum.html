@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Community Forum · FoodRescue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="page-wrapper">
+  <header class="header">
+    <div class="container head-inner">
+      <a class="brand" href="/index.html">
+        <span class="logo">🥗</span>
+        <span class="brand-name">FoodRescue</span>
+      </a>
+      <nav class="nav">
+        <a href="/about-us.html">About Us</a>
+        <a href="/restaurants.html">For Restaurants</a>
+        <a href="/organizations.html">For Organizations</a>
+        <a href="/impact.html">Impact</a>
+        <a href="/forum.html" class="active">Community</a>
+        <a href="/get-involved.html">Get Involved</a>
+      </nav>
+      <div class="auth-buttons">
+        <a href="/login.html" class="btn ghost" id="loginBtn">Login</a>
+        <a href="/signup.html" class="btn solid" id="signupBtn">Get Started</a>
+        <div class="user-menu hide" id="userMenu">
+          <button class="user-trigger" id="userTrigger">
+            <span id="userInitials">U</span>
+          </button>
+          <div class="user-dropdown hide" id="userDropdown">
+            <a href="/profile.html"><i class="fas fa-user"></i> Profile</a>
+            <a href="/dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="/messages.html"><i class="fas fa-envelope"></i> Messages</a>
+            <a href="/notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+            <hr>
+            <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero forum-hero">
+    <div class="container">
+      <h1>Community Forum</h1>
+      <p>Connect with other members, share experiences, and get help from the FoodRescue community</p>
+      <button class="btn grad" id="newTopicBtn">
+        <i class="fas fa-plus"></i> New Topic
+      </button>
+    </div>
+  </section>
+
+  <section class="forum-content">
+    <div class="container">
+      <div class="forum-layout">
+        <!-- Topics List -->
+        <div class="topics-list">
+          <div class="topics-header">
+            <h2>Recent Discussions</h2>
+            <div class="topics-filter">
+              <select id="categoryFilter">
+                <option value="">All Categories</option>
+                <option value="tips">Tips & Best Practices</option>
+                <option value="success">Success Stories</option>
+                <option value="questions">Questions & Help</option>
+                <option value="feedback">Feedback & Suggestions</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="topics-container" id="topicsContainer">
+            <!-- Topics will be loaded here -->
+            <div class="loading-placeholder">
+              <i class="fas fa-spinner fa-spin"></i> Loading discussions...
+            </div>
+          </div>
+          
+          <div class="pagination" id="pagination">
+            <!-- Pagination will be loaded here -->
+          </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="forum-sidebar">
+          <div class="sidebar-card">
+            <h3>Forum Statistics</h3>
+            <div class="stats-grid" id="forumStats">
+              <div class="stat-item">
+                <span class="stat-number" id="totalTopics">0</span>
+                <span class="stat-label">Topics</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-number" id="totalReplies">0</span>
+                <span class="stat-label">Replies</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-number" id="activeUsers">0</span>
+                <span class="stat-label">Members</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="sidebar-card">
+            <h3>Popular Categories</h3>
+            <div class="categories-list" id="popularCategories">
+              <!-- Categories will be loaded here -->
+            </div>
+          </div>
+          
+          <div class="sidebar-card">
+            <h3>Top Contributors</h3>
+            <div class="contributors-list" id="topContributors">
+              <!-- Contributors will be loaded here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- New Topic Modal -->
+  <div class="modal hide" id="newTopicModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Create New Topic</h2>
+        <button class="modal-close" id="closeNewTopicModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="newTopicForm">
+          <div class="form-group">
+            <label for="topicTitle">Title</label>
+            <input type="text" id="topicTitle" placeholder="Enter a descriptive title" required>
+          </div>
+          <div class="form-group">
+            <label for="topicCategory">Category</label>
+            <select id="topicCategory" required>
+              <option value="">Select a category</option>
+              <option value="tips">Tips & Best Practices</option>
+              <option value="success">Success Stories</option>
+              <option value="questions">Questions & Help</option>
+              <option value="feedback">Feedback & Suggestions</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="topicContent">Content</label>
+            <textarea id="topicContent" rows="8" placeholder="Share your thoughts, ask questions, or tell your story..." required></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn ghost" id="cancelNewTopic">Cancel</button>
+            <button type="submit" class="btn grad">Create Topic</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container foot-inner">
+      <div>© <span id="year"></span> FoodRescue • Every meal saved counts.</div>
+      <nav>
+        <a href="/about-us.html">About Us</a>
+        <a href="/restaurants.html">Restaurants</a>
+        <a href="/organizations.html">Organizations</a>
+        <a href="/impact.html">Impact</a>
+        <a href="/forum.html">Community</a>
+        <a href="/get-involved.html">Get Involved</a>
+      </nav>
+    </div>
+  </footer>
+</div>
+
+<script src="/assets/js/auth-manager.js"></script>
+<script src="/assets/js/app.js"></script>
+<script src="/assets/js/api-enhanced.js"></script>
+<script>
+  // Set current year
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // DOM Elements
+  const topicsContainer = document.getElementById('topicsContainer');
+  const pagination = document.getElementById('pagination');
+  const newTopicBtn = document.getElementById('newTopicBtn');
+  const newTopicModal = document.getElementById('newTopicModal');
+  const closeNewTopicModal = document.getElementById('closeNewTopicModal');
+  const cancelNewTopic = document.getElementById('cancelNewTopic');
+  const newTopicForm = document.getElementById('newTopicForm');
+
+  // Initialize page
+  document.addEventListener('DOMContentLoaded', async function() {
+    // Check authentication
+    if (!authManager.isAuthenticated()) {
+      window.location.href = '/login.html';
+      return;
+    }
+    
+    // Load topics
+    await loadTopics();
+    
+    // Set up event listeners
+    setupEventListeners();
+  });
+
+  // Load forum topics
+  async function loadTopics(page = 1) {
+    try {
+      const response = await enhancedApi.getForumTopics(page, 10);
+      renderTopics(response.topics);
+      renderPagination(response.pagination);
+    } catch (error) {
+      console.error('Error loading topics:', error);
+      topicsContainer.innerHTML = `
+        <div class="error-message">
+          <i class="fas fa-exclamation-circle"></i>
+          <p>Failed to load topics. Please try again later.</p>
+        </div>
+      `;
+    }
+  }
+
+  // Render topics
+  function renderTopics(topics) {
+    if (topics.length === 0) {
+      topicsContainer.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-comments"></i>
+          <h3>No topics yet</h3>
+          <p>Be the first to start a discussion!</p>
+          <button class="btn solid" id="beFirstBtn">Create First Topic</button>
+        </div>
+      `;
+      document.getElementById('beFirstBtn').addEventListener('click', () => {
+        newTopicModal.classList.remove('hide');
+      });
+      return;
+    }
+
+    topicsContainer.innerHTML = topics.map(topic => `
+      <div class="topic-card ${topic.is_pinned ? 'pinned' : ''}">
+        <div class="topic-header">
+          ${topic.is_pinned ? '<span class="pinned-badge"><i class="fas fa-thumbtack"></i> Pinned</span>' : ''}
+          <span class="topic-category ${topic.category || 'general'}">${topic.category || 'General'}</span>
+        </div>
+        <div class="topic-content">
+          <h3><a href="/topic.html?id=${topic.id}">${topic.title}</a></h3>
+          <p>${topic.content.substring(0, 150)}${topic.content.length > 150 ? '...' : ''}</p>
+        </div>
+        <div class="topic-meta">
+          <div class="topic-author">
+            <span class="author-avatar">${topic.author_name.charAt(0)}</span>
+            <span class="author-name">${topic.author_name}</span>
+            <span class="author-role ${topic.author_role}">${topic.author_role}</span>
+          </div>
+          <div class="topic-stats">
+            <span class="stat"><i class="fas fa-reply"></i> ${topic.reply_count}</span>
+            <span class="stat"><i class="fas fa-eye"></i> ${topic.view_count}</span>
+            <span class="stat time">${formatTimeAgo(topic.last_reply_at || topic.created_at)}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Render pagination
+  function renderPagination(paginationData) {
+    const { page, pages, total } = paginationData;
+    
+    if (pages <= 1) {
+      pagination.innerHTML = '';
+      return;
+    }
+
+    let paginationHTML = '<div class="pagination-controls">';
+    
+    // Previous button
+    if (page > 1) {
+      paginationHTML += `<button class="pagination-btn" onclick="loadTopics(${page - 1})"><i class="fas fa-chevron-left"></i></button>`;
+    }
+    
+    // Page numbers
+    for (let i = Math.max(1, page - 2); i <= Math.min(pages, page + 2); i++) {
+      paginationHTML += `<button class="pagination-btn ${i === page ? 'active' : ''}" onclick="loadTopics(${i})">${i}</button>`;
+    }
+    
+    // Next button
+    if (page < pages) {
+      paginationHTML += `<button class="pagination-btn" onclick="loadTopics(${page + 1})"><i class="fas fa-chevron-right"></i></button>`;
+    }
+    
+    paginationHTML += '</div>';
+    pagination.innerHTML = paginationHTML;
+  }
+
+  // Format time ago
+  function formatTimeAgo(dateString) {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInHours = Math.floor((now - date) / (1000 * 60 * 60));
+    
+    if (diffInHours < 1) return 'Just now';
+    if (diffInHours < 24) return `${diffInHours}h ago`;
+    if (diffInHours < 168) return `${Math.floor(diffInHours / 24)}d ago`;
+    return date.toLocaleDateString();
+  }
+
+  // Set up event listeners
+  function setupEventListeners() {
+    // New topic button
+    newTopicBtn.addEventListener('click', () => {
+      newTopicModal.classList.remove('hide');
+    });
+
+    // Close modal buttons
+    closeNewTopicModal.addEventListener('click', () => {
+      newTopicModal.classList.add('hide');
+    });
+
+    cancelNewTopic.addEventListener('click', () => {
+      newTopicModal.classList.add('hide');
+    });
+
+    // Close modal when clicking outside
+    newTopicModal.addEventListener('click', (e) => {
+      if (e.target === newTopicModal) {
+        newTopicModal.classList.add('hide');
+      }
+    });
+
+    // New topic form submission
+    newTopicForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const title = document.getElementById('topicTitle').value;
+      const category = document.getElementById('topicCategory').value;
+      const content = document.getElementById('topicContent').value;
+      
+      try {
+        const response = await enhancedApi.createForumTopic({ title, category, content });
+        console.log('Topic created:', response);
+        
+        // Reset form and close modal
+        newTopicForm.reset();
+        newTopicModal.classList.add('hide');
+        
+        // Reload topics
+        await loadTopics();
+        
+        // Show success message
+        showMessage('Topic created successfully!', 'success');
+      } catch (error) {
+        console.error('Error creating topic:', error);
+        showMessage('Failed to create topic. Please try again.', 'error');
+      }
+    });
+  }
+
+  // Show message
+  function showMessage(text, type) {
+    // Create message element
+    const messageEl = document.createElement('div');
+    messageEl.className = `message ${type}`;
+    messageEl.innerHTML = `
+      <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+      <span>${text}</span>
+    `;
+    
+    // Add to body
+    document.body.appendChild(messageEl);
+    
+    // Remove after 3 seconds
+    setTimeout(() => {
+      messageEl.remove();
+    }, 3000);
+  }
+</script>
+</body>
+</html>

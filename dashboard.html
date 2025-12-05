@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard · FoodRescue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="/assets/js/debug.js"></script>
+  <script src="/assets/js/auth-manager.js"></script>
+  <script src="/assets/js/app.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<header class="header">
+  <div class="container head-inner">
+    <a class="brand" href="/index.html">
+      <span class="logo">🥗</span>
+      <span class="brand-name">FoodRescue</span>
+    </a>
+    <nav class="nav" id="navLinks">
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">For Restaurants</a>
+      <a href="/organizations.html">For Organizations</a>
+      <a href="/impact.html">Impact</a>
+      <a class="hide authed" id="linkAddFood" href="/add-food.html">Post Food</a>
+      <a id="linkBrowseFood" href="/browse-food.html">Browse Food</a>
+    </nav>
+    <div class="actions" id="authArea">
+      <button class="dark-mode-toggle" id="darkModeToggle" aria-label="Toggle dark mode">
+        <i class="fas fa-moon"></i>
+      </button>
+      <a class="btn ghost hide" id="btnSignIn" href="/signin.html">Sign In</a>
+      <a class="btn grad hide" id="btnGetStarted" href="/signup.html">Get Started</a>
+      <button class="btn solid hide authed" id="btnLogout">Logout</button>
+    </div>
+    <button class="menu" id="menuBtn" aria-label="Menu">
+      <i class="fas fa-bars"></i>
+    </button>
+  </div>
+</header>
+
+<section class="container pad">
+  <div class="hero-content center">
+    <h1>User Dashboard</h1>
+    <p class="lead">Track your impact and manage your food rescue activities</p>
+  </div>
+  
+  <!-- User Profile Card -->
+  <div class="card profile-card">
+    <div class="profile-header">
+      <div class="avatar large">
+        <span id="userInitials">U</span>
+      </div>
+      <div class="profile-info">
+        <h2 id="userName">Welcome!</h2>
+        <p id="userRole" class="muted">Please sign in to view your dashboard</p>
+        <p id="userEmail" class="muted">-</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Dashboard Stats Grid -->
+  <div class="dashboard-grid">
+    <!-- Total Meals Donated/Claimed -->
+    <div class="dashboard-card">
+      <h3><i class="fas fa-utensils"></i> Meals Rescued</h3>
+      <div class="value" id="mealsRescued">0</div>
+      <div class="trend up">
+        <i class="fas fa-arrow-up"></i>
+        <span id="mealsTrend">+0% from last week</span>
+      </div>
+    </div>
+    
+    <!-- Organizations Helped/Partner Restaurants -->
+    <div class="dashboard-card">
+      <h3 id="partnerTitle"><i class="fas fa-handshake"></i> Partners</h3>
+      <div class="value" id="partnersCount">0</div>
+      <div class="trend">
+        <span id="partnersText">Active partnerships</span>
+      </div>
+    </div>
+    
+    <!-- Environmental Impact -->
+    <div class="dashboard-card">
+      <h3><i class="fas fa-leaf"></i> Environmental Impact</h3>
+      <div class="value" id="co2Saved">0</div>
+      <div class="trend">
+        <span>kg CO₂ saved</span>
+      </div>
+    </div>
+    
+    <!-- Community Impact -->
+    <div class="dashboard-card">
+      <h3><i class="fas fa-users"></i> Community Impact</h3>
+      <div class="value" id="peopleFed">0</div>
+      <div class="trend">
+        <span>People fed</span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Charts Section -->
+  <div class="card">
+    <h2>Activity Overview</h2>
+    <div class="chart-container">
+      <canvas id="activityChart"></canvas>
+    </div>
+  </div>
+  
+  <div class="card">
+    <h2>Impact Over Time</h2>
+    <div class="chart-container">
+      <canvas id="impactChart"></canvas>
+    </div>
+  </div>
+  
+  <!-- Recent Activity -->
+  <div class="card">
+    <h2>Recent Activity</h2>
+    <div id="recentActivity">
+      <p class="muted">Loading recent activity...</p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container foot-inner">
+    <div>© <span id="year"></span> FoodRescue • Every meal saved counts.</div>
+    <nav>
+      <a href="/about-us.html">About Us</a>
+      <a href="/restaurants.html">Restaurants</a>
+      <a href="/organizations.html">Organizations</a>
+      <a href="/impact.html">Impact</a>
+    </nav>
+  </div>
+</footer>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  // Set current year
+  document.getElementById('year').textContent = new Date().getFullYear();
+  
+  // Dark mode toggle
+  const darkModeToggle = document.getElementById('darkModeToggle');
+  const currentTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  
+  if (currentTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+  }
+  
+  darkModeToggle.addEventListener('click', () => {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    
+    if (newTheme === 'dark') {
+      darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+    } else {
+      darkModeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+    }
+  });
+  
+  // Mobile menu toggle
+  const menuBtn = document.getElementById('menuBtn');
+  const nav = document.querySelector('.nav');
+  
+  menuBtn.addEventListener('click', () => {
+    nav.classList.toggle('show');
+  });
+  
+  // Check authentication
+  const token = authManager.getAccessToken();
+  if (!token) {
+    // Update UI for unauthenticated user
+    updateUIForUnauthenticatedUser();
+    return;
+  }
+  
+  // Load user data
+  await loadUserData();
+  
+  // Load dashboard stats
+  await loadDashboardStats();
+  
+  // Load charts
+  await loadCharts();
+  
+  // Load recent activity
+  await loadRecentActivity();
+});
+
+// Update UI for unauthenticated user
+function updateUIForUnauthenticatedUser() {
+  document.getElementById('userName').textContent = 'Welcome to FoodRescue!';
+  document.getElementById('userRole').textContent = 'Please sign in to access your dashboard';
+  document.getElementById('userEmail').textContent = 'Sign in to track your impact';
+  
+  // Update stats to show welcome message
+  document.getElementById('mealsRescued').textContent = '-';
+  document.getElementById('partnersCount').textContent = '-';
+  document.getElementById('co2Saved').textContent = '-';
+  document.getElementById('peopleFed').textContent = '-';
+  
+  // Update trend
+  document.getElementById('mealsTrend').textContent = 'Sign in to see your impact';
+  
+  // Update recent activity
+  document.getElementById('recentActivity').innerHTML = '<p class="muted">Sign in to see your recent activity</p>';
+}
+
+// Load user data
+async function loadUserData() {
+  try {
+    const user = authManager.getUser();
+    if (user) {
+      // Set user initials
+      const initials = user.name ? user.name.split(' ').map(n => n[0]).join('').substring(0, 2) : user.email.substring(0, 2).toUpperCase();
+      document.getElementById('userInitials').textContent = initials;
+      
+      // Set user info
+      document.getElementById('userName').textContent = user.name || 'User';
+      document.getElementById('userRole').textContent = user.role === 'restaurant' ? 'Restaurant Partner' : 'Organization';
+      document.getElementById('userEmail').textContent = user.email;
+      
+      // Update partner title based on role
+      const partnerTitle = document.getElementById('partnerTitle');
+      if (user.role === 'restaurant') {
+        partnerTitle.innerHTML = '<i class="fas fa-handshake"></i> Organizations Helped';
+        // Add link to restaurant foods page
+        document.getElementById('linkAddFood').href = '/restaurant-foods.html';
+        document.getElementById('linkAddFood').textContent = 'My Food Listings';
+      } else {
+        partnerTitle.innerHTML = '<i class="fas fa-warehouse"></i> Partner Restaurants';
+        // Add link to organization claims page
+        document.getElementById('linkAddFood').href = '/organization-claims.html';
+        document.getElementById('linkAddFood').textContent = 'My Claims';
+      }
+    }
+  } catch (error) {
+    console.error('Error loading user data:', error);
+  }
+}
+
+// Load dashboard stats
+async function loadDashboardStats() {
+  try {
+    const token = authManager.getAccessToken();
+    const response = await fetch('/api/foods/stats', {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    
+    const result = await response.json();
+    
+    if (result.success && result.data.stats) {
+      const stats = result.data.stats;
+      const user = authManager.getUser();
+      
+      // Update meals rescued
+      document.getElementById('mealsRescued').textContent = stats.total || 0;
+      
+      // Update partners count based on role
+      if (user.role === 'restaurant') {
+        document.getElementById('partnersCount').textContent = stats.users.organizations || 0;
+        document.getElementById('partnersText').textContent = 'Organizations helped';
+      } else {
+        document.getElementById('partnersCount').textContent = stats.users.restaurants || 0;
+        document.getElementById('partnersText').textContent = 'Partner restaurants';
+      }
+      
+      // Calculate environmental impact (estimated 2.5kg CO2 per meal)
+      const co2Saved = (stats.total || 0) * 2.5;
+      document.getElementById('co2Saved').textContent = co2Saved.toFixed(0);
+      
+      // Estimate people fed (1 meal feeds 1 person)
+      document.getElementById('peopleFed').textContent = stats.total || 0;
+      
+      // Update trend (mock data)
+      const trendElement = document.getElementById('mealsTrend');
+      if (stats.total > 10) {
+        trendElement.textContent = '+15% from last week';
+      } else if (stats.total > 5) {
+        trendElement.textContent = '+8% from last week';
+      } else {
+        trendElement.textContent = '+0% from last week';
+      }
+    } else {
+      // Show default values when no stats are available
+      document.getElementById('mealsRescued').textContent = '0';
+      document.getElementById('partnersCount').textContent = '0';
+      document.getElementById('co2Saved').textContent = '0';
+      document.getElementById('peopleFed').textContent = '0';
+      document.getElementById('mealsTrend').textContent = 'Start posting or claiming food to see your impact';
+    }
+  } catch (error) {
+    console.error('Error loading dashboard stats:', error);
+    // Show default values on error
+    document.getElementById('mealsRescued').textContent = '0';
+    document.getElementById('partnersCount').textContent = '0';
+    document.getElementById('co2Saved').textContent = '0';
+    document.getElementById('peopleFed').textContent = '0';
+    document.getElementById('mealsTrend').textContent = 'Connect to see your impact';
+  }
+}
+
+// Load charts
+async function loadCharts() {
+  // Activity chart (mock data with more realistic values)
+  const activityCtx = document.getElementById('activityChart').getContext('2d');
+  new Chart(activityCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      datasets: [{
+        label: 'Food Items Posted/Claimed',
+        data: [2, 1, 3, 0, 4, 2, 1],
+        backgroundColor: 'rgba(37, 99, 235, 0.6)',
+        borderColor: 'rgba(37, 99, 235, 1)',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            stepSize: 1
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top'
+        }
+      }
+    }
+  });
+  
+  // Impact chart (mock data with more realistic values)
+  const impactCtx = document.getElementById('impactChart').getContext('2d');
+  new Chart(impactCtx, {
+    type: 'line',
+    data: {
+      labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+      datasets: [{
+        label: 'Meals Rescued',
+        data: [0, 2, 5, 8],
+        fill: false,
+        borderColor: 'rgba(37, 99, 235, 1)',
+        tension: 0.1,
+        yAxisID: 'y'
+      }, {
+        label: 'CO₂ Saved (kg)',
+        data: [0, 5, 12.5, 20],
+        fill: false,
+        borderColor: 'rgba(22, 163, 74, 1)',
+        tension: 0.1,
+        yAxisID: 'y1'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          type: 'linear',
+          display: true,
+          position: 'left',
+          title: {
+            display: true,
+            text: 'Meals Rescued'
+          }
+        },
+        y1: {
+          type: 'linear',
+          display: true,
+          position: 'right',
+          title: {
+            display: true,
+            text: 'CO₂ Saved (kg)'
+          },
+          grid: {
+            drawOnChartArea: false
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top'
+        }
+      }
+    }
+  });
+}
+
+// Load recent activity
+async function loadRecentActivity() {
+  try {
+    const token = authManager.getAccessToken();
+    const response = await fetch('/api/foods/recent-activity', {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    
+    const result = await response.json();
+    
+    const activityContainer = document.getElementById('recentActivity');
+    
+    if (result.success && result.data.activities && result.data.activities.length > 0) {
+      let activityHtml = '<ul class="activity-list">';
+      
+      result.data.activities.slice(0, 5).forEach(activity => {
+        activityHtml += `
+          <li class="activity-item">
+            <div class="activity-icon">
+              <i class="fas ${getActivityIcon(activity.type)}"></i>
+            </div>
+            <div class="activity-content">
+              <p>${activity.description}</p>
+              <small class="muted">${formatTimeAgo(activity.timestamp)}</small>
+            </div>
+          </li>
+        `;
+      });
+      
+      activityHtml += '</ul>';
+      activityContainer.innerHTML = activityHtml;
+    } else {
+      // Show sample activities for new users
+      const sampleActivities = [
+        {
+          type: 'new_user',
+          description: 'Welcome to FoodRescue! Start by posting surplus food or browsing available donations.',
+          timestamp: new Date().toISOString()
+        },
+        {
+          type: 'food_posted',
+          description: 'Post your first food item to help reduce food waste in your community.',
+          timestamp: new Date(Date.now() - 86400000).toISOString() // 1 day ago
+        },
+        {
+          type: 'impact_milestone',
+          description: 'Every meal you rescue helps feed someone in need and protects our environment.',
+          timestamp: new Date(Date.now() - 172800000).toISOString() // 2 days ago
+        }
+      ];
+      
+      let activityHtml = '<ul class="activity-list">';
+      sampleActivities.forEach(activity => {
+        activityHtml += `
+          <li class="activity-item">
+            <div class="activity-icon">
+              <i class="fas ${getActivityIcon(activity.type)}"></i>
+            </div>
+            <div class="activity-content">
+              <p>${activity.description}</p>
+              <small class="muted">${formatTimeAgo(activity.timestamp)}</small>
+            </div>
+          </li>
+        `;
+      });
+      activityHtml += '</ul>';
+      activityContainer.innerHTML = activityHtml;
+    }
+  } catch (error) {
+    console.error('Error loading recent activity:', error);
+    document.getElementById('recentActivity').innerHTML = '<p class="muted">Sign in to see your recent activity</p>';
+  }
+}
+
+// Helper function to get activity icon
+function getActivityIcon(type) {
+  switch (type) {
+    case 'food_posted':
+      return 'fa-plus-circle';
+    case 'food_claimed':
+      return 'fa-check-circle';
+    case 'food_expired':
+      return 'fa-clock';
+    case 'new_user':
+      return 'fa-user-plus';
+    case 'impact_milestone':
+      return 'fa-trophy';
+    default:
+      return 'fa-info-circle';
+  }
+}
+
+// Helper function to format time ago
+function formatTimeAgo(timestamp) {
+  const now = new Date();
+  const date = new Date(timestamp);
+  const diffInHours = Math.floor((now - date) / (1000 * 60 * 60));
+  
+  if (diffInHours < 1) {
+    return 'Just now';
+  } else if (diffInHours < 24) {
+    return `${diffInHours}h ago`;
+  } else {
+    return `${Math.floor(diffInHours / 24)}d ago`;
+  }
+}
+</script>
+
+</body>
+</html>
